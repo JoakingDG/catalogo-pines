@@ -11,6 +11,17 @@ window.CATALOGO = {
 {"nombre":"Octavia","categoria":"series","medidas":[55],"foto":"octavia.webp"},
 {"nombre":"Stolas","categoria":"series","medidas":[55],"foto":"stolas.webp"},
 {"nombre":"Blitz","categoria":"series","medidas":[55],"foto":"blitz-myauvevy0.jpg"},
-{"nombre":"Vulcan Joseph","categoria":"anime","subcategoria":"Fire Force","medidas":[55],"foto":"vulcan-joseph-myb38def0.jpg"}
+{"nombre":"Vulcan Joseph","categoria":"anime","subcategoria":"Fire Force","medidas":[55],"foto":"vulcan-joseph-myb38def0.jpg"},
+{"nombre":"Iris","categoria":"anime","subcategoria":"Fire Force","medidas":[55],"foto":"iris-myb3phb90.jpg"},
+{"nombre":"Benimaru Shinmon","categoria":"anime","subcategoria":"Fire Force","medidas":[55],"foto":"benimaru-shinmon-myb3phb91.jpg"},
+{"nombre":"Takehisa Hinawa","categoria":"anime","subcategoria":"Fire Force","medidas":[55],"foto":"takehisa-hinawa-myb3phb92.jpg"},
+{"nombre":"Akitaru Ōbi","categoria":"anime","subcategoria":"Fire Force","medidas":[55],"foto":"akitaru-obi-myb3phb93.jpg"},
+{"nombre":"Shinra Kusakabe","categoria":"anime","subcategoria":"Fire Force","medidas":[55],"foto":"shinra-kusakabe-myb3phb94.jpg"},
+{"nombre":"Arthur Boyle","categoria":"anime","subcategoria":"Fire Force","medidas":[55],"foto":"arthur-boyle-myb3phb95.jpg"},
+{"nombre":"Maki oze","categoria":"anime","subcategoria":"Fire Force","medidas":[55],"foto":"maki-oze-myb3phb96.jpg"},
+{"nombre":"Shō Kusakabe","categoria":"anime","subcategoria":"Fire Force","medidas":[55],"foto":"sho-kusakabe-myb3phb97.jpg"},
+{"nombre":"Tamaki kotatsu","categoria":"anime","subcategoria":"Fire Force","medidas":[55],"foto":"tamaki-kotatsu-myb3phb98.jpg"},
+{"nombre":"Joker","categoria":"anime","subcategoria":"Fire Force","medidas":[55],"foto":"joker-myb3phb99.jpg"},
+{"nombre":"Viktor Licht","categoria":"anime","subcategoria":"Fire Force","medidas":[55],"foto":"viktor-licht-myb3phb9a.jpg"}
 ]
 };
