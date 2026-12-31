@@ -7,9 +7,10 @@ window.CATALOGO = {
 "precios": {"38":{"ahora":1500,"antes":1900},"55":{"ahora":1800,"antes":2400},"75":{"ahora":2200,"antes":3300}},
 "subcategorias": {"anime":["Attack on Titan","Blue Lock","Dandadan","Dragon Ball","Evangelion","Fire Force","Frieren","Gachiakuta","Jojo's Adventure","Jujutsu Kaisen","Kimetsu No Yaiba","Mashle","Mob 100","My Hero Academia","Nanatsu no Taizai","One Piece","Pokemon","Re Zero","Tokyo Revengers"]},
 "productos": [
-{"nombre":"Loona","categoria":"series","medidas":[38,55,75],"foto":"loona.webp"},
-{"nombre":"Octavia","categoria":"series","medidas":[38,55,75],"foto":"octavia.webp"},
-{"nombre":"Stolas","categoria":"series","medidas":[38,55,75],"foto":"stolas.webp"},
-{"nombre":"Blitz","categoria":"series","medidas":[55],"foto":"blitz-myauvevy0.jpg"}
+{"nombre":"Loona","categoria":"series","medidas":[55],"foto":"loona.webp"},
+{"nombre":"Octavia","categoria":"series","medidas":[55],"foto":"octavia.webp"},
+{"nombre":"Stolas","categoria":"series","medidas":[55],"foto":"stolas.webp"},
+{"nombre":"Blitz","categoria":"series","medidas":[55],"foto":"blitz-myauvevy0.jpg"},
+{"nombre":"Vulcan Joseph","categoria":"anime","subcategoria":"Fire Force","medidas":[55],"foto":"vulcan-joseph-myb38def0.jpg"}
 ]
 };
