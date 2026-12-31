@@ -22,20 +22,14 @@ const h = (tag, attrs, ...hijos) => {
   e.append(...hijos.flat().filter(x => x != null && x !== false));
   return e;
 };
-const guardado = (tipo, k, v) => { // el navegador puede bloquear el almacenamiento: nunca debe romper la página
-  try { if (v === undefined) return window[tipo].getItem(k); window[tipo].setItem(k, v); } catch (e) { return null; }
-};
 const quieto = matchMedia('(prefers-reduced-motion: reduce)');
 const animar = (el, cuadros, ms, curva) => { if (!quieto.matches) el.animate(cuadros, {duration: ms, easing: curva || 'cubic-bezier(.22,.8,.24,1)'}); };
 
 /* ---------- estado ---------- */
 let medida = TAMS[0], categoria = 'todos', subcategoria = '', busqueda = '';
-let mayor = guardado('sessionStorage', 'joaking-mayor') === 'si';
-let pedido = [];
-try {
-  const p = JSON.parse(guardado('localStorage', 'joaking-pedido') || '[]');
-  pedido = p.filter(i => POR_FOTO.get(i.foto)?.medidas.includes(i.medida) && Number.isInteger(i.cant) && i.cant > 0 && i.cant < 100);
-} catch (e) {}
+let mayor = false, pedido = [], cliente = '', aclaraciones = ''; // nada se guarda: cada visita empieza de cero
+// borra lo que versiones anteriores dejaron guardado en este navegador
+try { for (const k of ['pedido', 'nombre', 'notas', 'mayor']) { localStorage.removeItem('joaking-' + k); sessionStorage.removeItem('joaking-' + k); } } catch (e) {}
 
 const cantidad = (foto, m) => pedido.find(i => i.foto === foto && i.medida === m)?.cant || 0;
 function ponerCantidad(foto, m, cant) {
@@ -44,7 +38,6 @@ function ponerCantidad(foto, m, cant) {
   if (!cant) pedido = pedido.filter(i => i !== item);
   else if (item) item.cant = cant;
   else pedido.push({foto, medida: m, cant});
-  guardado('localStorage', 'joaking-pedido', JSON.stringify(pedido));
   dibujarBarra();
   tarjetas.get(foto)?.actualizar();
 }
@@ -180,7 +173,7 @@ function pedirEdad() {
     h('p', {class: 'hint'}, 'Esta sección tiene diseños solo para personas adultas. Para entrar, confirmá tu edad.'),
     h('div', {class: 'acts'},
       boton('g', 'No, volver', cerrar),
-      boton('c', 'Sí, tengo 18 o más', () => { mayor = true; guardado('sessionStorage', 'joaking-mayor', 'si'); cerrar(); elegirCategoria('adulto'); })));
+      boton('c', 'Sí, tengo 18 o más', () => { mayor = true; cerrar(); elegirCategoria('adulto'); })));
 }
 
 function ampliar(p) {
@@ -198,10 +191,10 @@ function textoPedido(nombre, notas) {
 
 function abrirPedido() {
   const lista = h('div'), total = h('div', {class: 'total'}), aviso = h('p', {class: 'hint', role: 'status', style: 'margin-top:12px'});
-  const nombre = h('input', {id: 'c-nombre', type: 'text', autocomplete: 'name', placeholder: 'Tu nombre'});
-  const notas = h('textarea', {id: 'c-notas', placeholder: 'Aclaraciones del pedido (opcional)'});
-  nombre.value = guardado('localStorage', 'joaking-nombre') || '';
-  notas.value = guardado('sessionStorage', 'joaking-notas') || '';
+  const nombre = h('input', {id: 'c-nombre', type: 'text', autocomplete: 'off', placeholder: 'Tu nombre'});
+  const notas = h('textarea', {id: 'c-notas', autocomplete: 'off', placeholder: 'Aclaraciones del pedido (opcional)'});
+  nombre.value = cliente;
+  notas.value = aclaraciones;
   const enviar = h('a', {class: 'btn c', target: '_blank', rel: 'noopener'}, 'Enviar pedido por WhatsApp');
   const texto = () => textoPedido(nombre.value.trim().replace(/\s+/g, ' '), notas.value.trim().replace(/\s*\n\s*/g, ' '));
   const revisar = () => {
@@ -222,8 +215,8 @@ function abrirPedido() {
     sumar();
   };
   const sumar = () => { total.replaceChildren(h('span', {}, 'Total'), h('span', {}, plata(totales().plata))); revisar(); };
-  nombre.addEventListener('input', () => { guardado('localStorage', 'joaking-nombre', nombre.value); revisar(); });
-  notas.addEventListener('input', () => { guardado('sessionStorage', 'joaking-notas', notas.value); revisar(); });
+  nombre.addEventListener('input', () => { cliente = nombre.value; revisar(); });
+  notas.addEventListener('input', () => { aclaraciones = notas.value; revisar(); });
   enviar.addEventListener('click', e => { if (!nombre.value.trim()) { e.preventDefault(); nombre.focus(); } });
   const copiar = async () => {
     try { await navigator.clipboard.writeText(texto()); aviso.textContent = 'Pedido copiado.'; }
