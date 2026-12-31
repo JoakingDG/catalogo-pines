@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const {whatsapp, precios, productos} = window.CATALOGO;
+const {whatsapp, precios, productos, subcategorias = {}} = window.CATALOGO;
 const MEDIDAS = {38: 'Chico', 55: 'Mediano', 75: 'Grande'};
 const TAMS = Object.keys(MEDIDAS).map(Number);
 const CATS = {anime: 'Anime', mangas: 'Manga', comics: 'Comic', peliculas: 'Películas', series: 'Serie', famosos: 'Famosos', adulto: '+18'};
@@ -9,6 +9,7 @@ const POR_FOTO = new Map(productos.map(p => [p.foto, p]));
 
 /* ---------- utilidades ---------- */
 const $ = id => document.getElementById(id);
+const tipo = p => [CATS[p.categoria], p.subcategoria].filter(Boolean).join(' · ');
 const plata = n => '$' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 const pines = n => n + (n === 1 ? ' pin' : ' pines');
 const simple = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -28,7 +29,7 @@ const quieto = matchMedia('(prefers-reduced-motion: reduce)');
 const animar = (el, cuadros, ms, curva) => { if (!quieto.matches) el.animate(cuadros, {duration: ms, easing: curva || 'cubic-bezier(.22,.8,.24,1)'}); };
 
 /* ---------- estado ---------- */
-let medida = TAMS[0], categoria = 'todos', busqueda = '';
+let medida = TAMS[0], categoria = 'todos', subcategoria = '', busqueda = '';
 let mayor = guardado('sessionStorage', 'joaking-mayor') === 'si';
 let pedido = [];
 try {
@@ -87,7 +88,7 @@ function crearTarjeta(p) {
   let m, sel;
   const el = h('article', {class: 'pcard'},
     h('button', {class: 'pic', type: 'button', 'aria-label': 'Ampliar ' + p.nombre, onclick: () => ampliar(p)}, foto(p)),
-    h('h3', {}, p.nombre), h('p', {class: 'meta'}, CATS[p.categoria]), compra);
+    h('h3', {}, p.nombre), h('p', {class: 'meta'}, tipo(p)), compra);
   return {el, actualizar() {
     if (m !== medida) { m = medida; sel = selector(p, m); compra.replaceChildren(precio(m), sel.caja); }
     else sel.dibujar();
@@ -106,16 +107,25 @@ $('buscar').addEventListener('input', e => { busqueda = simple(e.target.value); 
 
 function elegirCategoria(c) {
   if (c === 'adulto' && !mayor) { pedirEdad(); return; }
-  categoria = c; dibujar();
+  categoria = c; subcategoria = '';
+  dibujarSubcategorias(); dibujar();
 }
-function verTodo() { busqueda = $('buscar').value = ''; categoria = 'todos'; dibujar(); }
+// solo aparecen las que ya tienen pines, en el orden de la lista de productos.js
+function dibujarSubcategorias() {
+  const usadas = new Set(productos.filter(p => p.categoria === categoria && p.subcategoria).map(p => p.subcategoria));
+  const lista = [...new Set([...(subcategorias[categoria] || []), ...usadas])].filter(s => usadas.has(s));
+  $('subcategorias').hidden = !lista.length;
+  $('subcategorias').replaceChildren(...(lista.length ? ['', ...lista] : []).map(s => h('button', {class: 'cat sub', type: 'button', 'data-v': s, onclick: () => { subcategoria = s; dibujar(); }}, s || 'Todos')));
+}
+function verTodo() { busqueda = $('buscar').value = ''; elegirCategoria('todos'); }
 
 function dibujar() {
   for (const b of $('medidas').children) marcar(b, Number(b.dataset.v) === medida);
   for (const b of $('categorias').children) marcar(b, b.dataset.v === categoria);
+  for (const b of $('subcategorias').children) marcar(b, b.dataset.v === subcategoria);
   // los +18 nunca aparecen en "Todos" ni en sus búsquedas: solo dentro de su sección
-  const enCategoria = productos.filter(p => categoria === 'todos' ? p.categoria !== 'adulto' : p.categoria === categoria);
-  const lista = enCategoria.filter(p => p.medidas.includes(medida) && simple(p.nombre).includes(busqueda));
+  const enCategoria = productos.filter(p => categoria === 'todos' ? p.categoria !== 'adulto' : p.categoria === categoria && (!subcategoria || p.subcategoria === subcategoria));
+  const lista = enCategoria.filter(p => p.medidas.includes(medida) && simple(p.nombre + ' ' + (p.subcategoria || '')).includes(busqueda));
 
   const antes = new Map([...grilla.children].map(e => [e, e.getBoundingClientRect()]));
   const nuevos = lista.map(p => {
@@ -174,7 +184,7 @@ function pedirEdad() {
 }
 
 function ampliar(p) {
-  abrir('chica', h('div', {class: 'big'}, foto(p, true)), titulo(p.nombre), h('p', {class: 'hint'}, CATS[p.categoria]),
+  abrir('chica', h('div', {class: 'big'}, foto(p, true)), titulo(p.nombre), h('p', {class: 'hint'}, tipo(p)),
     ...p.medidas.map(m => h('div', {class: 'linea'}, h('div', {class: 'grow'}, h('b', {class: 'medida'}, MEDIDAS[m]), h('span', {class: 'hint'}, m + ' mm')), precio(m), selector(p, m).caja)),
     h('div', {class: 'acts'}, boton('g', 'Seguir eligiendo', cerrar), boton('c', 'Ver mi pedido', () => pedido.length ? abrirPedido() : cerrar())));
 }
@@ -241,6 +251,7 @@ function dibujarPortada() {
   const ancho = angosta ? Math.min(.7 * W, W - 2 * (6 * u + 16)) : anchoPC;
   const oy = Math.max(0, (H - 36 * u) * (angosta ? .85 : .5));
   const y1 = oy + 11 * u, cx = 6 * u + s, yB = y1 + 2 * s + 6 * u, y0 = yB + 3 * s + 6 * u, rho = s + 6 * u;
+  document.documentElement.style.setProperty('--u', u + 'px'); // el catálogo usa la misma separación: así las líneas continúan
   $('lineas').setAttribute('viewBox', `0 0 ${W} ${H}`);
   $('lineas').innerHTML = GROSOR.map((g, k) => {
     const r = s + k * u, R = s + (6 - k) * u, yh = y0 + k * u, rk = rho - k * u;
