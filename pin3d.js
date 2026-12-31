@@ -192,14 +192,14 @@ function dibujar(cv, img, {giro, alza, abre = 0, cierre = 0}) {
   x.clearRect(0, 0, n, n);
   const m6 = Math.ceil(n / 6);
   if (chica.width !== m6) chica.width = chica.height = m6; else xc.clearRect(0, 0, m6, m6);
-  xc.shadowColor = 'rgba(25,4,40,.55)'; xc.shadowBlur = m6 * .045; xc.shadowOffsetX = m6 * 2.012; xc.shadowOffsetY = m6 * .028;
+  xc.shadowColor = 'rgba(25,4,40,.34)'; xc.shadowBlur = m6 * .06; xc.shadowOffsetX = m6 * 2.004; xc.shadowOffsetY = m6 * .024;
   xc.drawImage(lienzo, 0, lienzo.height - n, n, n, -2 * m6, 0, m6, m6);
   x.drawImage(chica, 0, 0, n, n);
   x.drawImage(lienzo, 0, lienzo.height - n, n, n, 0, 0, n, n);
 }
 
 /* ---------- uso en la página ---------- */
-const REPOSO = {giro: .30, alza: .12};
+const REPOSO = {giro: 0, alza: 0}; // de frente
 const quieto = matchMedia('(prefers-reduced-motion: reduce)');
 const activos = new Set();
 lienzo.addEventListener('webglcontextlost', () => { for (const a of activos) a.apagar(); activos.clear(); });
@@ -249,21 +249,15 @@ function montar(caja, img) {
   return obj;
 }
 
-// en la lista: solo se dibujan los que están cerca de la pantalla
+// en la lista: quietos, sin seguir al mouse; solo se dibujan los que están cerca de la pantalla
 const vistas = new WeakMap();
 const cerca = new IntersectionObserver(es => { for (const e of es) { const v = vistas.get(e.target); v.visible = e.isIntersecting; if (v.visible) v.prender(); else v.apagar(); } }, {rootMargin: '250px'});
 const tam = new ResizeObserver(es => { for (const e of es) { const v = vistas.get(e.target); if (v.visible) v.prender(); } });
-function tarjeta(caja, img, zona) {
+function tarjeta(caja, img) {
   const v = montar(caja, img);
   vistas.set(caja, v);
   img.addEventListener('load', () => { if (v.visible) v.prender(); });
   cerca.observe(caja); tam.observe(caja);
-  zona.addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse') return;
-    const r = caja.getBoundingClientRect(), a = x => Math.max(-1, Math.min(1, x));
-    v.mover({giro: .55 * a((e.clientX - r.left) / r.width * 2 - 1), alza: .45 * a((e.clientY - r.top) / r.height * 2 - 1)});
-  });
-  zona.addEventListener('pointerleave', () => v.mover(REPOSO));
 }
 
 // ampliado: se gira con el dedo, el mouse o las flechas del teclado

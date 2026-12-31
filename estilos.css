@@ -39,8 +39,58 @@ img{max-width:100%}
 .rlines line:nth-child(6){--k:5;--w:3}
 .rlines line:nth-child(7){--k:6;--w:2}
 main,.foot{position:relative;z-index:1}
-.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:center;min-height:52px;padding:env(safe-area-inset-top,0px) 14px 0;background:rgba(84,30,112,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.top img{height:28px;width:auto;display:block}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;min-height:52px;padding:env(safe-area-inset-top,0px) var(--lado) 0;--lado:clamp(10px,8.3vw,170px);background:rgba(84,30,112,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.top>img{height:28px;width:auto;display:block}
+/* buscador y carrito. Cerrados y abiertos siguen los diseños: abiertos miden 1334x1064 y 667x1064, con la cabeza igual a la del botón */
+.caja{position:absolute;z-index:1;top:calc(env(safe-area-inset-top,0px) + 8px);left:var(--x);width:var(--w);height:36px;overflow:hidden;border-radius:16px;background:var(--card);
+  transition:height .42s var(--ease),left .42s var(--ease),width .42s var(--ease),background-color .5s ease .3s,box-shadow .5s}
+.caja.abierta{z-index:2;left:var(--xa);width:var(--wa);height:min(var(--ha),calc(100vh - 20px));height:min(var(--ha),calc(100dvh - 20px));background:#2b0b3d;box-shadow:0 18px 40px -10px rgba(15,2,26,.75);
+  transition:background-color .45s ease .22s,height .62s var(--ease) .5s,left .62s var(--ease) .5s,width .62s var(--ease) .5s,box-shadow .6s ease .5s}
+.buscador{--w:clamp(200px,16.7vw,333px);--wa:333px;--ha:266px;--x:calc(50% - var(--w) / 2);--xa:calc(50% - var(--wa) / 2)}
+.carrito{--w:clamp(132px,8.35vw,167px);--wa:360px;--ha:574px;--x:calc(100% - var(--lado) - var(--w));--xa:calc(100% - var(--lado) - var(--wa))}
+@media(min-width:1994px){.buscador{--wa:var(--w)}}
+.cab{position:relative;display:block;width:100%;height:36px;padding:0;border:0;background:none;color:#fff;font:500 .86rem var(--font)}
+/* el ícono pasa por encima de la palabra hasta el otro lado y se queda ahí; al cerrar hace el camino inverso.
+   Se anima siempre, porque responde a un toque de la persona; si lo tocan a mitad de camino, sigue desde donde está */
+.ico{--ix:14px;--it:20px;position:absolute;z-index:1;left:var(--ix);top:calc(18px - var(--it) / 2);width:var(--it);height:var(--it);pointer-events:none;transition:left .5s cubic-bezier(.45,0,.3,1)}
+.abierta .ico{left:calc(100% - var(--ix) - var(--it))}
+.abierta .cuenta{left:9px;translate:0} /* le deja el lugar al ícono */
+.buscador .ico{pointer-events:auto;cursor:pointer}
+.palabra{position:absolute;inset:0;display:grid;place-items:center}
+.cuenta{position:absolute;left:calc(100% - 9px);translate:-100%;transition:left .5s cubic-bezier(.45,0,.3,1),translate .5s cubic-bezier(.45,0,.3,1);top:8px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--yellow);color:var(--ink);font:800 .72rem/20px var(--font);text-align:center}
+#buscar{height:100%;padding:0 0 0 calc(50% - var(--media));--media:1.514rem; /* media palabra "Buscar": lo escrito empieza donde empieza la B */border-radius:0;background:none;color:#fff;font:inherit;outline:0;color-scheme:dark;cursor:pointer}
+.abierta #buscar{cursor:text;padding-right:40px}
+#buscar::placeholder{color:#fff}
+#buscar::-webkit-search-cancel-button{display:none}
+.caja:has(.cab:focus-visible){outline:3px solid var(--yellow);outline-offset:2px}
+.caja .cab:focus-visible{outline:0}
+/* el contenido ya tiene el ancho final: mientras se abre no se reacomoda */
+.cuerpo{position:absolute;top:36px;bottom:0;right:0;width:var(--wa);border-top:1px solid rgba(255,255,255,.14);padding:2px 14px 14px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--card) transparent;opacity:0;transition:opacity .2s}
+.abierta .cuerpo{opacity:1;transition:opacity .4s ease .72s}
+.nada{padding:26px 8px;text-align:center}
+.hallado{width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;color:#fff}
+.hallado .hint{display:block}
+.hallado .sub{color:var(--yellow)}
+.hallado:focus-visible{outline-offset:-3px}
+.carrito .linea{gap:8px}
+.carrito .thumb{width:38px;height:38px}
+.carrito .linea .hint{font-size:.68rem;white-space:nowrap}
+.carrito .step button{width:32px;height:40px}
+.carrito .linea .sub{min-width:50px;font-size:.86rem}
+.carrito .acts .btn{flex:1 1 100%}
+@media(max-width:760px){
+  .top{container-type:inline-size;--logo:19px;--sx:116px;--cw:122px}
+  .top>img{height:var(--logo)}
+  .buscador{--x:var(--sx);--w:calc(100% - var(--sx) - var(--cw) - 17px);--wa:min(440px,100cqw);--ha:calc(min(440px,100cqw) * .798)}
+  .carrito{--w:var(--cw);--wa:min(360px,100cqw);--ha:574px}
+  .top{--lado:10px}
+  #buscar{font-size:16px;--media:1.478rem}
+  #buscar::placeholder{font-size:.84rem}
+  .cab{font-size:.84rem}
+  .ico{--ix:10px;--it:18px}
+}
+@media(max-width:400px){.top{--logo:17px;--sx:103px;--cw:114px}}
+@media(max-width:345px){.top{--logo:14px;--sx:87px;--cw:104px}}
 .hero2{padding:clamp(24px,4.6vw,76px) 16px 0}
 .hero-title{display:block;margin:0 auto;width:clamp(230px,30vw,520px);height:auto}
 .sz,.filters{max-width:970px;margin:0 auto;padding-inline:clamp(12px,3vw,24px)}
@@ -96,7 +146,7 @@ textarea{resize:vertical;min-height:84px}
 .empty{max-width:922px;width:calc(100% - 24px);margin:24px auto 0;background:var(--card);border:1px dashed var(--line);border-radius:20px;padding:28px 20px;text-align:center;color:var(--soft)}
 .empty strong{display:block;font:900 italic 1.15rem var(--font);color:#fff;margin-bottom:6px}
 .empty .btn{margin-top:14px}
-.foot{text-align:center;padding:36px 16px 120px;color:var(--soft);font:600 .78rem var(--font)}
+.foot{text-align:center;padding:36px 16px 48px;color:var(--soft);font:600 .78rem var(--font)}
 
 .btn{border:0;border-radius:999px;min-height:44px;padding:0 20px;font:900 italic .9rem var(--font);display:inline-flex;gap:8px;align-items:center;justify-content:center;text-decoration:none;color:#fff}
 .btn.y{background:var(--yellow);color:var(--ink)}
@@ -104,10 +154,7 @@ textarea{resize:vertical;min-height:84px}
 .btn.g{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--yellow)}
 .btn[aria-disabled=true]{opacity:.5;cursor:not-allowed}
 
-/* barra y ventanas */
-.cartbar{position:fixed;inset:auto 0 0;z-index:25;display:flex;justify-content:center;pointer-events:none;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
-.cartbtn{pointer-events:auto;display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;background:var(--coral);color:var(--yellow);border:0;padding:14px 34px 14px 24px;font:900 italic .98rem var(--font);clip-path:polygon(0 0,100% 0,calc(100% - 16px) 50%,100% 100%,0 100%);max-width:560px;width:100%}
-.cartbtn:focus-visible{outline-offset:-5px}
+/* ventanas */
 .dlg{color:#fff;background:var(--bg2);border:1px solid var(--line);width:100%;max-width:640px;max-height:94%;overflow:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;margin:auto auto 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px))}
 .dlg::backdrop{background:rgba(30,6,45,.78)}
 @media(min-width:720px){.dlg{margin:auto;border-radius:22px;padding:24px}.dlg.chica{max-width:440px}}

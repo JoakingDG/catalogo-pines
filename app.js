@@ -26,7 +26,7 @@ const quieto = matchMedia('(prefers-reduced-motion: reduce)');
 const animar = (el, cuadros, ms, curva) => { if (!quieto.matches) el.animate(cuadros, {duration: ms, easing: curva || 'cubic-bezier(.22,.8,.24,1)'}); };
 
 /* ---------- estado ---------- */
-let medida = TAMS[0], categoria = 'todos', subcategoria = '', busqueda = '';
+let medida = TAMS[0], categoria = 'todos', subcategoria = '';
 let mayor = false, pedido = [], cliente = '', aclaraciones = ''; // nada se guarda: cada visita empieza de cero
 // borra lo que versiones anteriores dejaron guardado en este navegador
 try { for (const k of ['pedido', 'nombre', 'notas', 'mayor']) { localStorage.removeItem('joaking-' + k); sessionStorage.removeItem('joaking-' + k); } } catch (e) {}
@@ -38,7 +38,7 @@ function ponerCantidad(foto, m, cant) {
   if (!cant) pedido = pedido.filter(i => i !== item);
   else if (item) item.cant = cant;
   else pedido.push({foto, medida: m, cant});
-  dibujarBarra();
+  dibujarCuenta();
   tarjetas.get(foto)?.actualizar();
 }
 const totales = () => pedido.reduce((t, i) => ({cant: t.cant + i.cant, plata: t.plata + i.cant * precios[i.medida].ahora}), {cant: 0, plata: 0});
@@ -82,7 +82,7 @@ function crearTarjeta(p) {
   const el = h('article', {class: 'pcard'},
     h('button', {class: 'pic', type: 'button', 'aria-label': 'Ampliar ' + p.nombre, onclick: () => ampliar(p)}, imagen),
     h('h3', {}, p.nombre), h('p', {class: 'meta'}, tipo(p)), compra);
-  if (imagen.tagName === 'IMG') window.Pin3D?.tarjeta(el.querySelector('.pic'), imagen, el);
+  if (imagen.tagName === 'IMG') window.Pin3D?.tarjeta(el.querySelector('.pic'), imagen);
   return {el, actualizar() {
     if (m !== medida) { m = medida; sel = selector(p, m); compra.replaceChildren(precio(m), sel.caja); }
     else sel.dibujar();
@@ -97,7 +97,6 @@ $('medidas').append(...TAMS.map(m => h('button', {class: 'sz-b', type: 'button',
   h('span', {class: 'n'}, MEDIDAS[m]), h('span', {class: 'mm'}, m + ' milímetros'))));
 const visibles = Object.keys(CATS).filter(c => c === 'adulto' || productos.some(p => p.categoria === c));
 $('categorias').append(...['todos', ...visibles].map(c => h('button', {class: 'cat', type: 'button', 'data-v': c, onclick: () => elegirCategoria(c)}, c === 'todos' ? 'Todos' : CATS[c])));
-$('buscar').addEventListener('input', e => { busqueda = simple(e.target.value); dibujar(); });
 
 function elegirCategoria(c) {
   if (c === 'adulto' && !mayor) { pedirEdad(); return; }
@@ -111,7 +110,7 @@ function dibujarSubcategorias() {
   $('subcategorias').hidden = !lista.length;
   $('subcategorias').replaceChildren(...(lista.length ? ['', ...lista] : []).map(s => h('button', {class: 'cat sub', type: 'button', 'data-v': s, onclick: () => { subcategoria = s; dibujar(); }}, s || 'Todos')));
 }
-function verTodo() { busqueda = $('buscar').value = ''; elegirCategoria('todos'); }
+const verTodo = () => elegirCategoria('todos');
 
 function dibujar() {
   for (const b of $('medidas').children) marcar(b, Number(b.dataset.v) === medida);
@@ -119,7 +118,7 @@ function dibujar() {
   for (const b of $('subcategorias').children) marcar(b, b.dataset.v === subcategoria);
   // los +18 nunca aparecen en "Todos" ni en sus búsquedas: solo dentro de su sección
   const enCategoria = productos.filter(p => categoria === 'todos' ? p.categoria !== 'adulto' : p.categoria === categoria && (!subcategoria || p.subcategoria === subcategoria));
-  const lista = enCategoria.filter(p => p.medidas.includes(medida) && simple(p.nombre + ' ' + (p.subcategoria || '')).includes(busqueda));
+  const lista = enCategoria.filter(p => p.medidas.includes(medida));
 
   const antes = new Map([...grilla.children].map(e => [e, e.getBoundingClientRect()]));
   const nuevos = lista.map(p => {
@@ -138,23 +137,56 @@ function dibujar() {
   vacio.hidden = !!lista.length;
   if (!lista.length) {
     const [titulo, texto] = !enCategoria.length ? ['Muy pronto', 'Todavía no hay pines en esta sección.']
-      : busqueda ? ['No encontramos ese pin', 'Probá con otro nombre, otra medida u otra categoría.']
       : ['No hay modelos en esta medida todavía', 'Probá con otra medida o categoría.'];
     vacio.replaceChildren(h('strong', {}, titulo), texto, h('br'), h('button', {class: 'btn y', type: 'button', onclick: verTodo}, 'Ver todos los pines'));
   }
 }
 function marcar(b, si) { b.classList.toggle('on', si); b.setAttribute('aria-pressed', si); }
 
-function dibujarBarra() {
-  const t = totales();
-  if (t.cant && $('barra').hidden) { $('barra').hidden = false; animar($('abrir-pedido'), [{transform: 'translateY(120%)'}, {transform: 'none'}], 450); }
-  $('barra').hidden = !t.cant;
-  $('abrir-pedido').replaceChildren(h('span', {}, 'Ver mi pedido'), h('span', {}, pines(t.cant)), h('span', {}, plata(t.plata)));
+/* ---------- buscador y carrito: dos botones de la barra que se abren hacia abajo ---------- */
+const CAJAS = [$('buscador'), $('carrito')];
+function mover(c, si) {
+  if (c.classList.contains('abierta') === si) return;
+  if (si) { CAJAS.forEach(o => o !== c && mover(o, false)); if (c.id === 'carrito') dibujarCarrito(); else buscar(); }
+  c.classList.toggle('abierta', si);
+  c.querySelector('.cuerpo').inert = !si;
+  if (c.id === 'carrito') $('abrir-carrito').setAttribute('aria-expanded', si);
+  else if (!si) { $('buscar').value = ''; $('buscar').blur(); }
+}
+$('abrir-carrito').addEventListener('click', () => mover($('carrito'), !$('carrito').classList.contains('abierta')));
+$('buscar').addEventListener('focus', () => mover($('buscador'), true));
+$('buscar').addEventListener('input', () => { mover($('buscador'), true); buscar(); });
+$('buscador').querySelector('.ico').addEventListener('click', () => $('buscador').classList.contains('abierta') ? mover($('buscador'), false) : $('buscar').focus());
+document.addEventListener('pointerdown', e => { for (const c of CAJAS) if (!e.composedPath().includes(c)) mover(c, false); });
+document.addEventListener('keydown', e => {
+  const c = e.key === 'Escape' && CAJAS.find(x => x.classList.contains('abierta'));
+  if (!c) return;
+  e.preventDefault(); mover(c, false);
+  if (c.id === 'carrito') $('abrir-carrito').focus();
+});
+for (const c of CAJAS) c.addEventListener('focusout', e => { if (e.relatedTarget && !c.contains(e.relatedTarget)) mover(c, false); });
+
+// busca en todas las medidas; los +18 solo aparecen buscando desde su sección
+function buscar() {
+  const q = simple($('buscar').value);
+  const lista = !q ? [] : productos.filter(p => (p.categoria === 'adulto') === (categoria === 'adulto') && simple([p.nombre, tipo(p)].join(' ')).includes(q)).slice(0, 40);
+  $('hallados').replaceChildren(...(lista.length ? lista.map(p => h('button', {class: 'linea hallado', type: 'button', onclick: () => ampliar(p)},
+    h('span', {class: 'thumb'}, foto(p)), h('span', {class: 'grow'}, h('b', {}, p.nombre), h('span', {class: 'hint'}, tipo(p))),
+    h('b', {class: 'sub'}, plata(Math.min(...p.medidas.map(m => precios[m].ahora))))))
+    : [h('p', {class: 'hint nada', role: 'status'}, q ? 'No encontramos ese pin. Probá con otro nombre.' : 'Escribí el nombre del pin o del anime.')]));
+}
+
+function dibujarCuenta() {
+  const n = totales().cant, e = $('cuenta');
+  if (n && e.textContent !== String(n)) e.animate([{scale: 1}, {scale: 1.45}, {scale: 1}], {duration: 380, easing: 'ease-out'});
+  e.hidden = !n; e.textContent = n || '';
+  $('abrir-carrito').setAttribute('aria-label', n ? 'Carrito, ' + pines(n) : 'Carrito vacío');
 }
 
 /* ---------- ventanas (el navegador maneja Escape y el foco) ---------- */
 const ventana = $('ventana');
 function abrir(clase, ...contenido) {
+  CAJAS.forEach(c => mover(c, false));
   ventana.className = 'dlg ' + clase;
   ventana.replaceChildren(...contenido);
   if (!ventana.open) ventana.showModal();
@@ -196,7 +228,7 @@ function pinGrande(p) {
 function ampliar(p) {
   abrir('chica', ...pinGrande(p), titulo(p.nombre), h('p', {class: 'hint'}, tipo(p)),
     ...p.medidas.map(m => h('div', {class: 'linea'}, h('div', {class: 'grow'}, h('b', {class: 'medida'}, MEDIDAS[m]), h('span', {class: 'hint'}, m + ' mm')), precio(m), selector(p, m).caja)),
-    h('div', {class: 'acts'}, boton('g', 'Seguir eligiendo', cerrar), boton('c', 'Ver mi pedido', () => pedido.length ? abrirPedido() : cerrar())));
+    h('div', {class: 'acts'}, boton('g', 'Seguir eligiendo', cerrar), boton('c', 'Ver carrito', () => { cerrar(); mover($('carrito'), true); })));
 }
 
 function textoPedido(nombre, notas) {
@@ -206,7 +238,7 @@ function textoPedido(nombre, notas) {
     '--------', `Total: ${plata(t.plata)} (${pines(t.cant)})`, ...(notas ? ['Notas: ' + notas] : [])].join('\n');
 }
 
-function abrirPedido() {
+function dibujarCarrito() {
   const lista = h('div'), total = h('div', {class: 'total'}), aviso = h('p', {class: 'hint', role: 'status', style: 'margin-top:12px'});
   const nombre = h('input', {id: 'c-nombre', type: 'text', autocomplete: 'off', placeholder: 'Tu nombre'});
   const notas = h('textarea', {id: 'c-notas', autocomplete: 'off', placeholder: 'Aclaraciones del pedido (opcional)'});
@@ -221,7 +253,7 @@ function abrirPedido() {
     aviso.textContent = ok ? 'Se abre WhatsApp con tu pedido listo. Solo tocá enviar.' : 'Escribí tu nombre para poder enviar el pedido.';
   };
   const dibujarPedido = () => {
-    if (!pedido.length) { cerrar(); return; }
+    if (!pedido.length) { $('desglose').replaceChildren(h('p', {class: 'hint nada'}, 'Todavía no elegiste ningún pin. Tocá Añadir en los que te gusten.')); return; }
     lista.replaceChildren(...pedido.map(i => {
       const p = POR_FOTO.get(i.foto), u = precios[i.medida].ahora;
       const sub = h('b', {class: 'sub'}, plata(u * i.cant));
@@ -239,13 +271,12 @@ function abrirPedido() {
     try { await navigator.clipboard.writeText(texto()); aviso.textContent = 'Pedido copiado.'; }
     catch (e) { aviso.textContent = 'No se pudo copiar. Probá enviarlo por WhatsApp.'; }
   };
-  dibujarPedido();
-  abrir('', titulo('Tu pedido'), lista, total,
+  $('desglose').replaceChildren(lista, total,
     h('div', {class: 'field'}, h('label', {for: 'c-nombre'}, 'Nombre'), nombre),
     h('div', {class: 'field'}, h('label', {for: 'c-notas'}, 'Notas'), notas), aviso,
-    h('div', {class: 'acts'}, enviar, boton('g', 'Copiar pedido', copiar), boton('g', 'Seguir eligiendo', cerrar)));
+    h('div', {class: 'acts'}, enviar, boton('g', 'Copiar pedido', copiar)));
+  dibujarPedido();
 }
-$('abrir-pedido').addEventListener('click', abrirPedido);
 
 /* ---------- portada ---------- */
 // 7 líneas paralelas separadas por "u", medidas sobre el diseño original y recalculadas para cada pantalla
@@ -279,5 +310,5 @@ new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { $('c
 
 dibujarPortada();
 dibujar();
-dibujarBarra();
+dibujarCuenta();
 })();
