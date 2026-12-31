@@ -14,6 +14,9 @@ window.CATALOGO = {
 {"nombre":"Vegeta SSJ1","categoria":"anime","subcategoria":"Dragon Ball","medidas":[38,55,75],"foto":"vegeta-ssj1.webp"},
 {"nombre":"Loona","categoria":"series","medidas":[38,55,75],"foto":"loona.webp"},
 {"nombre":"Octavia","categoria":"series","medidas":[38,55,75],"foto":"octavia.webp"},
-{"nombre":"Stolas","categoria":"series","medidas":[38,55,75],"foto":"stolas.webp"}
+{"nombre":"Stolas","categoria":"series","medidas":[38,55,75],"foto":"stolas.webp"},
+{"nombre":"Gatos Loco","categoria":"famosos","medidas":[38],"foto":"gatos-loco-myauone90.jpg"},
+{"nombre":"Muñeco Gato","categoria":"famosos","medidas":[38],"foto":"muneco-gato-myauone91.jpg"},
+{"nombre":"Gato navideño","categoria":"famosos","medidas":[38],"foto":"gato-navideno-myauone92.jpg"}
 ]
 };
