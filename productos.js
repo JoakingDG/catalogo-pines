@@ -45,6 +45,20 @@ window.CATALOGO = {
 {"nombre":"Jonathan Joestar","categoria":"anime","subcategoria":"Jojo's Adventure","medidas":[55],"foto":"jonathan-joestar-myby3ugb1.jpg"},
 {"nombre":"Joseph Joestar","categoria":"anime","subcategoria":"Jojo's Adventure","medidas":[55],"foto":"joseph-joestar-myby3ugb2.jpg"},
 {"nombre":"Josuke Higashikata","categoria":"anime","subcategoria":"Jojo's Adventure","medidas":[55],"foto":"josuke-higashikata-myby3ugb3.jpg"},
-{"nombre":"Jotaro Kujo","categoria":"anime","subcategoria":"Jojo's Adventure","medidas":[55],"foto":"jotaro-kujo-myby3ugb4.jpg"}
+{"nombre":"Jotaro Kujo","categoria":"anime","subcategoria":"Jojo's Adventure","medidas":[55],"foto":"jotaro-kujo-myby3ugb4.jpg"},
+{"nombre":"Trunks","categoria":"anime","subcategoria":"Dragon Ball","medidas":[55],"foto":"trunks-mybzpqyh5.jpg"},
+{"nombre":"Goku","categoria":"anime","subcategoria":"Dragon Ball","medidas":[55],"foto":"goku-mybzpqyh6.jpg"},
+{"nombre":"Vegeta","categoria":"anime","subcategoria":"Dragon Ball","medidas":[55],"foto":"vegeta-mybzpqyh7.jpg"},
+{"nombre":"Gohan","categoria":"anime","subcategoria":"Dragon Ball","medidas":[55],"foto":"gohan-mybzpqyh8.jpg"},
+{"nombre":"Hyoma Chigiri","categoria":"anime","subcategoria":"Blue Lock","medidas":[38,55],"foto":"hyoma-chigiri-myc0ep129.jpg"},
+{"nombre":"Rin Itoshi","categoria":"anime","subcategoria":"Blue Lock","medidas":[38,55],"foto":"rin-itoshi-myc0ep12a.jpg"},
+{"nombre":"Meguru Bachira","categoria":"anime","subcategoria":"Blue Lock","medidas":[38,55],"foto":"meguru-bachira-myc0ep12b.jpg"},
+{"nombre":"Oliver Aiku","categoria":"anime","subcategoria":"Blue Lock","medidas":[38,55],"foto":"oliver-aiku-myc0ep12c.jpg"},
+{"nombre":"Yo Hiori","categoria":"anime","subcategoria":"Blue Lock","medidas":[38,55],"foto":"yo-hiori-myc0ep12d.jpg"},
+{"nombre":"Sae Itoshi","categoria":"anime","subcategoria":"Blue Lock","medidas":[38,55],"foto":"sae-itoshi-myc0ep12e.jpg"},
+{"nombre":"Yoichi Isagi","categoria":"anime","subcategoria":"Blue Lock","medidas":[38,55],"foto":"yoichi-isagi-myc0ep12f.jpg"},
+{"nombre":"Reo Mikage","categoria":"anime","subcategoria":"Blue Lock","medidas":[38,55],"foto":"reo-mikage-myc0ep12g.jpg"},
+{"nombre":"Ryusei Shidou","categoria":"anime","subcategoria":"Blue Lock","medidas":[38,55],"foto":"ryusei-shidou-myc0ep12h.jpg"},
+{"nombre":"Seishirō Nagi","categoria":"anime","subcategoria":"Blue Lock","medidas":[38,55],"foto":"seishiro-nagi-myc0ep12i.jpg"}
 ]
 };
