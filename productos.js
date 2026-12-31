@@ -19,7 +19,7 @@ window.CATALOGO = {
 {"nombre":"Shinra Kusakabe","categoria":"anime","subcategoria":"Fire Force","medidas":[55],"foto":"shinra-kusakabe-myb3phb94.jpg"},
 {"nombre":"Arthur Boyle","categoria":"anime","subcategoria":"Fire Force","medidas":[55],"foto":"arthur-boyle-myb3phb95.jpg"},
 {"nombre":"Maki oze","categoria":"anime","subcategoria":"Fire Force","medidas":[55],"foto":"maki-oze-myb3phb96.jpg"},
-{"nombre":"Shō Kusakabe","categoria":"anime","subcategoria":"Fire Force","medidas":[55],"foto":"sho-kusakabe-myb3phb97.jpg"},
+{"nombre":"Shō Kusakabe","categoria":"anime","subcategoria":"Fire Force","medidas":[55],"foto":"sho-kusakabe-myb3yy9wc.jpg"},
 {"nombre":"Tamaki kotatsu","categoria":"anime","subcategoria":"Fire Force","medidas":[55],"foto":"tamaki-kotatsu-myb3phb98.jpg"},
 {"nombre":"Joker","categoria":"anime","subcategoria":"Fire Force","medidas":[55],"foto":"joker-myb3phb99.jpg"},
 {"nombre":"Viktor Licht","categoria":"anime","subcategoria":"Fire Force","medidas":[55],"foto":"viktor-licht-myb3phb9a.jpg"}
