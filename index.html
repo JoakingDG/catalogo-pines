@@ -51,7 +51,11 @@
 <div class="cartbar" id="barra" hidden><button class="cartbtn" id="abrir-pedido" type="button"></button></div>
 <dialog class="dlg" id="ventana" aria-labelledby="ventana-titulo"></dialog>
 
-<script src="productos.js"></script>
-<script src="app.js"></script>
+<script>
+// GitHub Pages deja que el navegador reuse la lista vieja por 10 minutos: esto pide la última antes de mostrar el catálogo
+fetch('productos.js', {cache: 'no-cache'}).then(r => r.text()).catch(() => {}).then(() => {
+  for (const src of ['productos.js', 'app.js']) document.body.append(Object.assign(document.createElement('script'), {src, async: false}));
+});
+</script>
 </body>
 </html>
