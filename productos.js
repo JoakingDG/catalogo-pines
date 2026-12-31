@@ -30,7 +30,7 @@ window.CATALOGO = {
 {"nombre":"Toge Inumaki","categoria":"anime","subcategoria":"Jujutsu Kaisen","medidas":[38],"foto":"toge-inumaki-myb5kysp4.jpg"},
 {"nombre":"Panda","categoria":"anime","subcategoria":"Jujutsu Kaisen","medidas":[38],"foto":"panda-myb5kysp5.jpg"},
 {"nombre":"Yuta Okkotsu","categoria":"anime","subcategoria":"Jujutsu Kaisen","medidas":[38],"foto":"yuta-okkotsu-myb5kysp6.jpg"},
-{"nombre":"Rika Orimoto","categoria":"anime","subcategoria":"Jujutsu Kaisen","medidas":[38],"foto":"rika-orimoto-myb5kysp7.jpg"},
+{"nombre":"Rika Orimoto","categoria":"anime","subcategoria":"Jujutsu Kaisen","medidas":[38],"foto":"rika-orimoto-myb5ohhii.jpg"},
 {"nombre":"Kinji Hakari","categoria":"anime","subcategoria":"Jujutsu Kaisen","medidas":[38],"foto":"kinji-hakari-myb5kysp8.jpg"},
 {"nombre":"Kirara Hoshi","categoria":"anime","subcategoria":"Jujutsu Kaisen","medidas":[38],"foto":"kirara-hoshi-myb5kysp9.jpg"},
 {"nombre":"Masamichi Yaga","categoria":"anime","subcategoria":"Jujutsu Kaisen","medidas":[38],"foto":"masamichi-yaga-myb5kyspa.jpg"},
