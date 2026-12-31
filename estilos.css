@@ -126,6 +126,18 @@ textarea{resize:vertical;min-height:84px}
 .total{display:flex;justify-content:space-between;padding:14px 0 4px;font:900 italic 1.2rem var(--font)}
 .total span:last-child{color:var(--yellow)}
 .big{width:min(100%,46vh,360px);aspect-ratio:1;margin:0 auto 16px;border-radius:50%;overflow:hidden;background:#fff}
+/* pin en 3D (pin3d.js): el dibujo tapa la foto; el margen es para la sombra */
+.pic,.big{position:relative}
+.pin3d{position:absolute;inset:-11%;width:122%;height:122%;pointer-events:none;visibility:hidden}
+.en3d{background:none;overflow:visible}
+.en3d>img{opacity:0}
+.en3d>.pin3d{visibility:visible}
+.big:has(.pin3d){width:min(80%,34vh,300px);margin-block:14px 26px}
+.big .pin3d{pointer-events:auto;cursor:grab;touch-action:pan-y}
+.big .pin3d:active{cursor:grabbing}
+.big:focus-visible{outline:3px solid var(--yellow);outline-offset:14px}
+.centro{text-align:center;min-height:2.8em;display:grid;place-items:center} /* alto fijo: el cambio de texto no mueve la ventana */
+.giros{justify-content:center;margin:6px 0 14px}
 .edad{text-align:center}
 .edad .n18{display:grid;place-items:center;width:84px;height:84px;margin:0 auto 14px;border-radius:50%;background:var(--coral);color:var(--yellow);font:900 italic 1.6rem var(--font)}
 .edad .acts{justify-content:center}

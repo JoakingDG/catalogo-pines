@@ -57,7 +57,7 @@ history.scrollRestoration = 'manual';
 addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 // GitHub Pages deja que el navegador reuse la lista vieja por 10 minutos: esto pide la última antes de mostrar el catálogo
 fetch('productos.js', {cache: 'no-cache'}).then(r => r.text()).catch(() => {}).then(() => {
-  for (const src of ['productos.js', 'app.js']) document.body.append(Object.assign(document.createElement('script'), {src, async: false}));
+  for (const src of ['productos.js', 'pin3d.js', 'app.js']) document.body.append(Object.assign(document.createElement('script'), {src, async: false}));
 });
 </script>
 </body>

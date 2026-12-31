@@ -77,11 +77,12 @@ function selector(p, m, alCambiar) {
 }
 
 function crearTarjeta(p) {
-  const compra = h('div', {class: 'buy'});
+  const compra = h('div', {class: 'buy'}), imagen = foto(p);
   let m, sel;
   const el = h('article', {class: 'pcard'},
-    h('button', {class: 'pic', type: 'button', 'aria-label': 'Ampliar ' + p.nombre, onclick: () => ampliar(p)}, foto(p)),
+    h('button', {class: 'pic', type: 'button', 'aria-label': 'Ampliar ' + p.nombre, onclick: () => ampliar(p)}, imagen),
     h('h3', {}, p.nombre), h('p', {class: 'meta'}, tipo(p)), compra);
+  if (imagen.tagName === 'IMG') window.Pin3D?.tarjeta(el.querySelector('.pic'), imagen, el);
   return {el, actualizar() {
     if (m !== medida) { m = medida; sel = selector(p, m); compra.replaceChildren(precio(m), sel.caja); }
     else sel.dibujar();
@@ -176,8 +177,24 @@ function pedirEdad() {
       boton('c', 'Sí, tengo 18 o más', () => { mayor = true; cerrar(); elegirCategoria('adulto'); })));
 }
 
+// el pin grande: se gira arrastrando. Sin 3D en el navegador queda la foto, como antes
+function pinGrande(p) {
+  const imagen = foto(p, true), caja = h('div', {class: 'big'}, imagen);
+  if (!window.Pin3D || imagen.tagName !== 'IMG') return [caja];
+  Object.entries({tabindex: 0, role: 'group', 'aria-label': 'Pin en 3D. Giralo con las flechas del teclado'}).forEach(([k, v]) => caja.setAttribute(k, v));
+  const v = Pin3D.visor(caja, imagen);
+  const ayuda = h('p', {class: 'hint centro', role: 'status'}, 'Arrastrá el pin para girarlo');
+  let abierto = false;
+  const piezas = boton('g', 'Ver piezas', () => {
+    abierto = !abierto; v.piezas(abierto);
+    piezas.textContent = abierto ? 'Armar el pin' : 'Ver piezas';
+    ayuda.textContent = abierto ? 'Lámina protectora, diseño impreso, tapa de metal y base con alfiler' : 'Arrastrá el pin para girarlo';
+  });
+  return [caja, ayuda, h('div', {class: 'acts giros'}, boton('g', 'Dar vuelta', v.vuelta), piezas)];
+}
+
 function ampliar(p) {
-  abrir('chica', h('div', {class: 'big'}, foto(p, true)), titulo(p.nombre), h('p', {class: 'hint'}, tipo(p)),
+  abrir('chica', ...pinGrande(p), titulo(p.nombre), h('p', {class: 'hint'}, tipo(p)),
     ...p.medidas.map(m => h('div', {class: 'linea'}, h('div', {class: 'grow'}, h('b', {class: 'medida'}, MEDIDAS[m]), h('span', {class: 'hint'}, m + ' mm')), precio(m), selector(p, m).caja)),
     h('div', {class: 'acts'}, boton('g', 'Seguir eligiendo', cerrar), boton('c', 'Ver mi pedido', () => pedido.length ? abrirPedido() : cerrar())));
 }
