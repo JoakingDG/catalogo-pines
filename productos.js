@@ -17,6 +17,7 @@ window.CATALOGO = {
 {"nombre":"Stolas","categoria":"series","medidas":[38,55,75],"foto":"stolas.webp"},
 {"nombre":"Gatos Loco","categoria":"famosos","medidas":[38],"foto":"gatos-loco-myauone90.jpg"},
 {"nombre":"Muñeco Gato","categoria":"famosos","medidas":[38],"foto":"muneco-gato-myauone91.jpg"},
-{"nombre":"Gato navideño","categoria":"famosos","medidas":[38],"foto":"gato-navideno-myauone92.jpg"}
+{"nombre":"Gato navideño","categoria":"famosos","medidas":[38],"foto":"gato-navideno-myauone92.jpg"},
+{"nombre":"Blitz","categoria":"series","medidas":[55],"foto":"blitz-myauvevy0.jpg"}
 ]
 };
