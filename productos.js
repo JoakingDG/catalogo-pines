@@ -40,6 +40,11 @@ window.CATALOGO = {
 {"nombre":"Nanako Hasaba","categoria":"anime","subcategoria":"Jujutsu Kaisen","medidas":[38],"foto":"nanako-hasaba-myb5kyspe.jpg"},
 {"nombre":"Fujinuma","categoria":"anime","subcategoria":"Jujutsu Kaisen","medidas":[38],"foto":"fujinuma-myb5kyspf.jpg"},
 {"nombre":"Miguel Oduol","categoria":"anime","subcategoria":"Jujutsu Kaisen","medidas":[38],"foto":"miguel-oduol-myb5kyspg.jpg"},
-{"nombre":"Yu Haibara","categoria":"anime","subcategoria":"Jujutsu Kaisen","medidas":[38],"foto":"yu-haibara-myb5kysph.jpg"}
+{"nombre":"Yu Haibara","categoria":"anime","subcategoria":"Jujutsu Kaisen","medidas":[38],"foto":"yu-haibara-myb5kysph.jpg"},
+{"nombre":"Giorno Giovanna","categoria":"anime","subcategoria":"Jojo's Adventure","medidas":[55],"foto":"giorno-giovanna-myby3ugb0.jpg"},
+{"nombre":"Jonathan Joestar","categoria":"anime","subcategoria":"Jojo's Adventure","medidas":[55],"foto":"jonathan-joestar-myby3ugb1.jpg"},
+{"nombre":"Joseph Joestar","categoria":"anime","subcategoria":"Jojo's Adventure","medidas":[55],"foto":"joseph-joestar-myby3ugb2.jpg"},
+{"nombre":"Josuke Higashikata","categoria":"anime","subcategoria":"Jojo's Adventure","medidas":[55],"foto":"josuke-higashikata-myby3ugb3.jpg"},
+{"nombre":"Jotaro Kujo","categoria":"anime","subcategoria":"Jojo's Adventure","medidas":[55],"foto":"jotaro-kujo-myby3ugb4.jpg"}
 ]
 };
