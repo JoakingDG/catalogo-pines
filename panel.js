@@ -81,22 +81,91 @@ const cambio = p => p.origen === undefined ? 'Nuevo' : JSON.stringify(limpio(p))
 const cantidadDeCambios = () => pines.filter(cambio).length + base.productos.length - pines.filter(p => p.origen !== undefined).length;
 
 /* ---------- fotos ---------- */
-async function prepararFoto(archivo) {
+// encuadre: k = cuánto se acerca la foto (1 = el lado corto llena el pin) · x, y = corrimiento del centro, en anchos del pin
+const CENTRADO = {x: 0, y: 0, k: 1};
+const abrirFuente = f => f instanceof Blob ? createImageBitmap(f) : f; // un archivo elegido, o la foto ya publicada
+function pintar(x, img, enc, lado, dx = 0, dy = 0) {
+  const e = lado / Math.min(img.width, img.height) * enc.k, w = img.width * e, alto = img.height * e;
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(img, dx + (lado - w) / 2 + enc.x * lado, dy + (lado - alto) / 2 + enc.y * lado, w, alto);
+}
+async function prepararFoto(fuente, encuadre = CENTRADO) {
   let img;
-  try { img = await createImageBitmap(archivo); }
+  try { img = await abrirFuente(fuente); }
   catch (e) { throw new Error('No se pudo abrir esa foto. Usá una imagen JPG, PNG o WEBP.'); }
-  // recorte cuadrado centrado sobre fondo blanco, sin agrandar las fotos chicas
-  const corte = Math.min(img.width, img.height);
+  // recorte cuadrado sobre fondo blanco, sin agrandar las fotos chicas
+  const corte = Math.round(Math.min(img.width, img.height) / encuadre.k);
   const hacer = lado => new Promise((ok, mal) => {
     const c = h('canvas', {width: lado, height: lado}), x = c.getContext('2d');
     x.fillStyle = '#fff'; x.fillRect(0, 0, lado, lado);
-    x.imageSmoothingQuality = 'high';
-    x.drawImage(img, (img.width - corte) / 2, (img.height - corte) / 2, corte, corte, 0, 0, lado, lado);
+    pintar(x, img, encuadre, lado);
     c.toBlob(b => b ? ok(b) : mal(new Error('No se pudo preparar la foto. Probá con otra.')), 'image/jpeg', .87);
   });
   const [grande, mini] = [await hacer(Math.min(LADO, corte)), await hacer(LADO_MINI)];
-  img.close();
-  return {grande, mini, url: URL.createObjectURL(mini), chica: corte < 480};
+  img.close?.();
+  return {grande, mini, url: URL.createObjectURL(mini), chica: corte < 480, fuente, encuadre};
+}
+function fotoPublicada(foto) {
+  const i = new Image();
+  i.crossOrigin = 'anonymous';
+  i.src = `https://raw.githubusercontent.com/${REPO}/${base.commit}/img/pines/${encodeURIComponent(foto)}`;
+  return i.decode().then(() => i, () => { throw new Error('No se pudo abrir la foto publicada. Revisá internet y probá de nuevo.'); });
+}
+
+// Ventana para mover y acercar la foto dentro del pin. Devuelve el encuadre elegido, o null si se cancela.
+async function acomodar(fuente, inicial) {
+  const img = await abrirFuente(fuente), LIENZO = 720, PIN = 600, M = (LIENZO - PIN) / 2;
+  const corto = Math.min(img.width, img.height), enc = {...inicial};
+  const cv = h('canvas', {width: LIENZO, height: LIENZO, class: 'mesa', tabindex: 0, role: 'group', 'aria-label': 'Foto dentro del pin. Movela con las flechas del teclado'});
+  const x = cv.getContext('2d');
+  const zoom = h('input', {type: 'range', min: -1, max: 2, step: .01, id: 'zoom', oninput: () => acercar(2 ** zoom.value)});
+  const aviso = h('p', {class: 'hint aviso-foto', role: 'status'});
+  const medio = eje => (img[eje] / corto * enc.k - 1) / 2; // lo que la foto sobra a cada lado del pin
+  const dibujarMesa = () => {
+    x.clearRect(0, 0, LIENZO, LIENZO);
+    x.globalAlpha = .3; pintar(x, img, enc, PIN, M, M); x.globalAlpha = 1;
+    x.save(); x.beginPath(); x.arc(LIENZO / 2, LIENZO / 2, PIN / 2, 0, 7); x.clip();
+    x.fillStyle = '#fff'; x.fillRect(0, 0, LIENZO, LIENZO); pintar(x, img, enc, PIN, M, M); x.restore();
+    x.lineWidth = 5; x.strokeStyle = '#ffe98f'; x.beginPath(); x.arc(LIENZO / 2, LIENZO / 2, PIN / 2 + 2, 0, 7); x.stroke();
+    zoom.value = Math.log2(enc.k);
+    const falta = Math.abs(enc.x) > medio('width') + 1e-6 || Math.abs(enc.y) > medio('height') + 1e-6;
+    aviso.textContent = falta ? 'Donde no llega la foto, el pin queda blanco. Acercala para cubrirlo.' : 'Arrastrá la foto para moverla.';
+  };
+  // el centro de la foto no sale del pin; si el borde queda casi justo, se acomoda solo para no dejar un hilo blanco
+  const ajustar = (v, eje) => { const m = medio(eje); v = Math.max(-Math.max(.5, m), Math.min(Math.max(.5, m), v)); return m >= 0 && Math.abs(v) > m && Math.abs(v) < m + .035 ? Math.sign(v) * m : v; };
+  const poner = (nx, ny) => { enc.x = ajustar(nx, 'width'); enc.y = ajustar(ny, 'height'); dibujarMesa(); };
+  const acercar = k => { k = Math.max(.5, Math.min(4, k)); const r = k / enc.k; enc.k = k; poner(enc.x * r, enc.y * r); };
+
+  // un dedo o el mouse mueve; dos dedos acercan y mueven a la vez
+  const dedos = new Map();
+  let toma = null;
+  const estado = () => { const p = [...dedos.values()], n = p.length; return {x: p.reduce((s, q) => s + q.x, 0) / n, y: p.reduce((s, q) => s + q.y, 0) / n, d: n > 1 ? Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) : 0}; };
+  const agarrar = () => { toma = dedos.size ? {...estado(), enc: {...enc}} : null; };
+  cv.addEventListener('pointerdown', e => { if (e.button) return; cv.setPointerCapture(e.pointerId); dedos.set(e.pointerId, {x: e.clientX, y: e.clientY}); agarrar(); });
+  cv.addEventListener('pointermove', e => {
+    if (!dedos.has(e.pointerId)) return;
+    dedos.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    const a = estado(), ancho = cv.getBoundingClientRect().width * PIN / LIENZO;
+    enc.k = Math.max(.5, Math.min(4, toma.enc.k * (toma.d && a.d ? a.d / toma.d : 1)));
+    const r = enc.k / toma.enc.k;
+    poner(toma.enc.x * r + (a.x - toma.x) / ancho, toma.enc.y * r + (a.y - toma.y) / ancho);
+  });
+  for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => { dedos.delete(e.pointerId); agarrar(); });
+  cv.addEventListener('wheel', e => { e.preventDefault(); acercar(enc.k * Math.exp(-Math.max(-100, Math.min(100, e.deltaY)) * .0015)); }, {passive: false});
+  cv.addEventListener('keydown', e => {
+    const d = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key];
+    if (d) { e.preventDefault(); poner(enc.x + d[0] * .04, enc.y + d[1] * .04); }
+  });
+
+  return new Promise(ok => {
+    let elegido = null;
+    const v = h('dialog', {class: 'dlg encuadre', 'aria-labelledby': 'encuadre-titulo', onclose: () => { v.remove(); img.close?.(); ok(elegido); }},
+      h('h2', {id: 'encuadre-titulo'}, 'Acomodar la foto'), cv, aviso,
+      h('div', {class: 'field'}, h('label', {for: 'zoom'}, 'Alejar o acercar'), zoom),
+      h('div', {class: 'acts'}, boton('g', 'Cancelar', () => v.close()), boton('g', 'Centrar', () => { Object.assign(enc, CENTRADO); dibujarMesa(); }), boton('c', 'Listo', () => { elegido = enc; v.close(); })));
+    document.body.append(v);
+    dibujarMesa(); v.showModal(); cv.focus();
+  });
 }
 const base64 = blob => new Promise((ok, mal) => {
   const r = new FileReader();
@@ -197,23 +266,36 @@ function editar(items, sonNuevos) {
     const f = {p, nueva: p.nueva || null};
     f.nombre = h('input', {type: 'text', maxlength: 60, autocomplete: 'off', placeholder: 'Nombre del pin', 'aria-label': 'Nombre del pin'});
     f.nombre.value = p.nombre;
-    const vista = h('div', {class: 'thumb'}, imagen(f.nueva?.url || urlFoto(p.foto), ''));
-    const chica = h('span', {class: 'hint'}, f.nueva?.chica ? 'Foto chica: puede verse borrosa.' : '');
-    const archivo = h('input', {type: 'file', accept: 'image/*', hidden: true, onchange: async () => {
-      if (!archivo.files[0]) return;
-      error.textContent = ''; cargando++; guardar.disabled = true; cambiar.disabled = true;
+    const AVISO = 'Foto chica: puede verse borrosa.';
+    // prepara la foto nueva (otra, o la misma acomodada) y la muestra; mientras tanto no deja guardar
+    const cargarFoto = async preparar => {
+      error.textContent = ''; cargando++; guardar.disabled = vista.disabled = mover.disabled = cambiar.disabled = true;
       try {
-        f.nueva = await prepararFoto(archivo.files[0]);
-        vista.replaceChildren(imagen(f.nueva.url, ''));
-        chica.textContent = f.nueva.chica ? 'Foto chica: puede verse borrosa.' : '';
+        const lista = await preparar();
+        if (!lista) return;
+        f.nueva = lista;
+        vista.replaceChildren(imagen(lista.url, ''));
+        chica.textContent = lista.chica ? AVISO : '';
       } catch (e) { error.textContent = e.message; }
-      finally { archivo.value = ''; cambiar.disabled = false; guardar.disabled = --cargando > 0; }
+      finally { vista.disabled = mover.disabled = cambiar.disabled = false; guardar.disabled = --cargando > 0; }
+    };
+    const abrirMesa = () => cargarFoto(async () => {
+      const actual = f.nueva || fotosNuevas.get(p.foto), fuente = actual?.fuente || await fotoPublicada(p.foto), antes = actual?.encuadre || CENTRADO;
+      const enc = await acomodar(fuente, antes);
+      return enc && ['x', 'y', 'k'].some(k => Math.abs(enc[k] - antes[k]) > 1e-6) ? prepararFoto(fuente, enc) : null;
+    });
+    const vista = h('button', {class: 'thumb', type: 'button', 'aria-label': 'Acomodar la foto', onclick: abrirMesa}, imagen(f.nueva?.url || urlFoto(p.foto), ''));
+    const mover = h('button', {class: 'mini-btn', type: 'button', onclick: abrirMesa}, 'Acomodar foto');
+    const chica = h('span', {class: 'hint'}, f.nueva?.chica ? AVISO : '');
+    const archivo = h('input', {type: 'file', accept: 'image/*', hidden: true, onchange: () => {
+      const elegida = archivo.files[0]; archivo.value = '';
+      if (elegida) cargarFoto(() => prepararFoto(elegida));
     }});
     const cambiar = h('button', {class: 'mini-btn', type: 'button', onclick: () => archivo.click()}, 'Cambiar foto');
     const quitar = sonNuevos && !uno && h('button', {class: 'mini-btn', type: 'button', onclick: () => {
       filas = filas.filter(x => x !== f); f.el.remove(); contar(); if (!filas.length) cerrar();
     }}, 'Quitar');
-    f.el = h('div', {class: 'linea pin' + (uno ? ' solo' : '')}, vista, h('div', {class: 'grow'}, f.nombre, h('div', {class: 'tildes'}, cambiar, quitar), chica, archivo));
+    f.el = h('div', {class: 'linea pin' + (uno ? ' solo' : '')}, vista, h('div', {class: 'grow'}, f.nombre, h('div', {class: 'tildes'}, mover, cambiar, quitar), chica, archivo));
     return f;
   };
   filas = items.map(crearFila);
