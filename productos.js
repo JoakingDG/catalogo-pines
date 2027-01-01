@@ -59,6 +59,16 @@ window.CATALOGO = {
 {"nombre":"Yoichi Isagi","categoria":"anime","subcategoria":"Blue Lock","medidas":[38,55],"foto":"yoichi-isagi-myc0ep12f.jpg"},
 {"nombre":"Reo Mikage","categoria":"anime","subcategoria":"Blue Lock","medidas":[38,55],"foto":"reo-mikage-myc0ep12g.jpg"},
 {"nombre":"Ryusei Shidou","categoria":"anime","subcategoria":"Blue Lock","medidas":[38,55],"foto":"ryusei-shidou-myc0ep12h.jpg"},
-{"nombre":"Seishirō Nagi","categoria":"anime","subcategoria":"Blue Lock","medidas":[38,55],"foto":"seishiro-nagi-myc0ep12i.jpg"}
+{"nombre":"Seishirō Nagi","categoria":"anime","subcategoria":"Blue Lock","medidas":[38,55],"foto":"seishiro-nagi-myc0ep12i.jpg"},
+{"nombre":"Mash Burnedead","categoria":"anime","subcategoria":"Mashle","medidas":[55],"foto":"mash-burnedead-mycij2g30.jpg"},
+{"nombre":"Finn Ames","categoria":"anime","subcategoria":"Mashle","medidas":[55],"foto":"finn-ames-mycij2g31.jpg"},
+{"nombre":"Lance Crown","categoria":"anime","subcategoria":"Mashle","medidas":[55],"foto":"lance-crown-mycij2g32.jpg"},
+{"nombre":"Dot Barrett","categoria":"anime","subcategoria":"Mashle","medidas":[55],"foto":"dot-barrett-mycij2g33.jpg"},
+{"nombre":"Lemon Irvine","categoria":"anime","subcategoria":"Mashle","medidas":[55],"foto":"lemon-irvine-mycij2g34.jpg"},
+{"nombre":"Mash Burnedead","categoria":"anime","subcategoria":"Mashle","medidas":[55],"foto":"mash-burnedead-mycij2g35.jpg"},
+{"nombre":"Finn Ames","categoria":"anime","subcategoria":"Mashle","medidas":[55],"foto":"finn-ames-mycij2g36.jpg"},
+{"nombre":"Mash Burnedead","categoria":"anime","subcategoria":"Mashle","medidas":[55],"foto":"mash-burnedead-mycij2g37.jpg"},
+{"nombre":"Finn Ames","categoria":"anime","subcategoria":"Mashle","medidas":[55],"foto":"finn-ames-mycij2g38.jpg"},
+{"nombre":"Lemon & Finn","categoria":"anime","subcategoria":"Mashle","medidas":[55],"foto":"lemon-finn-mycij2g39.jpg"}
 ]
 };
