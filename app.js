@@ -31,7 +31,16 @@ const animar = (el, cuadros, ms, curva) => { if (!quieto.matches) el.animate(cua
 
 /* ---------- estado ---------- */
 let medida = TAMS[0], categoria = 'todos', subcategoria = '';
-let mayor = false, pedido = [], cliente = '', aclaraciones = '', acepta = false; // nada se guarda: cada visita empieza de cero
+let mayor = false, pedido = [], cliente = '', aclaraciones = '', acepta = false;
+// el pedido sobrevive a una recarga, pero solo en esta pestaña: al cerrarla se borra. La casilla de aceptar no se guarda
+const LLAVE = 'joaking-carrito';
+const guardar = () => { try { sessionStorage.setItem(LLAVE, JSON.stringify({pedido, cliente, aclaraciones})); } catch (e) {} };
+try {
+  const g = JSON.parse(sessionStorage.getItem(LLAVE)) || {};
+  // descarta lo que ya no está en el catálogo
+  pedido = (Array.isArray(g.pedido) ? g.pedido : []).filter(i => POR_FOTO.get(i.foto)?.medidas.includes(i.medida) && Number.isInteger(i.cant) && i.cant > 0 && i.cant < 100);
+  cliente = String(g.cliente || ''); aclaraciones = String(g.aclaraciones || '');
+} catch (e) {}
 // borra lo que versiones anteriores dejaron guardado en este navegador
 try { for (const k of ['pedido', 'nombre', 'notas', 'mayor']) { localStorage.removeItem('joaking-' + k); sessionStorage.removeItem('joaking-' + k); } } catch (e) {}
 
@@ -42,6 +51,7 @@ function ponerCantidad(foto, m, cant) {
   if (!cant) pedido = pedido.filter(i => i !== item);
   else if (item) item.cant = cant;
   else pedido.push({foto, medida: m, cant});
+  guardar();
   dibujarCuenta();
   tarjetas.get(foto)?.actualizar();
 }
@@ -277,8 +287,8 @@ function dibujarCarrito() {
     sumar();
   };
   const sumar = () => { total.replaceChildren(h('span', {}, 'Total'), h('span', {}, plata(totales().plata))); revisar(); };
-  nombre.addEventListener('input', () => { cliente = nombre.value; revisar(); });
-  notas.addEventListener('input', () => { aclaraciones = notas.value; revisar(); });
+  nombre.addEventListener('input', () => { cliente = nombre.value; guardar(); revisar(); });
+  notas.addEventListener('input', () => { aclaraciones = notas.value; guardar(); revisar(); });
   enviar.addEventListener('click', e => { if (!nombre.value.trim()) { e.preventDefault(); nombre.focus(); } else if (!casilla.checked) { e.preventDefault(); casilla.focus(); } });
   casilla.addEventListener('change', () => { acepta = casilla.checked; revisar(); });
   const copiar = async () => {

@@ -79,7 +79,7 @@ history.scrollRestoration = 'manual';
 addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 // la lista de pines sale de Firebase; si no responde, se usa la copia de respaldo (productos.js y la carpeta img)
 Base.catalogo().then(c => { window.CATALOGO = c; return []; }, () => ['productos.js']).then(respaldo => {
-  for (const src of [...respaldo, 'pin3d.js?v=2', 'app.js?v=3']) document.body.append(Object.assign(document.createElement('script'), {src, async: false}));
+  for (const src of [...respaldo, 'pin3d.js?v=2', 'app.js?v=4']) document.body.append(Object.assign(document.createElement('script'), {src, async: false}));
 });
 </script>
 </body>
