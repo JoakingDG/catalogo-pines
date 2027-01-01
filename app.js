@@ -46,11 +46,16 @@ const totales = () => pedido.reduce((t, i) => ({cant: t.cant + i.cant, plata: t.
 /* ---------- piezas ---------- */
 function foto(p, grande) {
   if (p.categoria === 'adulto' && !mayor) return h('div', {class: 'ph'}, '+18');
-  const mini = 'img/mini/' + p.foto.replace(/\.\w+$/, '.jpg');
-  const img = h('img', {src: grande ? 'img/pines/' + p.foto : mini, alt: p.nombre, loading: grande ? null : 'lazy', decoding: 'async'});
+  const img = h('img', {decoding: 'async'}), respaldo = grande ? 'img/pines/' + p.foto : 'img/mini/' + p.foto.replace(/\.\w+$/, '.jpg');
+  const poner = src => { img.alt = p.nombre; img.src = src; };
   img.addEventListener('error', () => img.replaceWith(h('div', {class: 'ph'}, 'Sin foto')), {once: true});
+  const pedir = () => (window.Base ? Base.foto(grande ? 'pines' : 'minis', p.foto) : Promise.reject()).then(poner, () => poner(respaldo));
+  if (grande) pedir(); else { porPedir.set(img, pedir); cercanas.observe(img); }
   return img;
 }
+// las fotos chicas se piden recién cuando están por aparecer en pantalla
+const porPedir = new WeakMap();
+const cercanas = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { cercanas.unobserve(e.target); porPedir.get(e.target)(); } }, {rootMargin: '400px'});
 const precio = m => h('div', {class: 'pr'},
   precios[m].antes > precios[m].ahora && h('s', {'aria-label': 'Antes ' + plata(precios[m].antes)}, plata(precios[m].antes)), h('b', {}, plata(precios[m].ahora)));
 

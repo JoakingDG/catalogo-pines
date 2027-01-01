@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: https://raw.githubusercontent.com; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com; frame-src https://catalogo-pines-fec77.firebaseapp.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob:; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#642482">
@@ -19,17 +19,10 @@
   <h1>Panel del catálogo</h1>
 
   <form id="entrada" hidden>
-    <p>Para guardar cambios, el panel necesita una clave de tu cuenta de GitHub. Se crea una sola vez:</p>
-    <ol>
-      <li><a href="https://github.com/settings/personal-access-tokens/new?name=Panel%20del%20catalogo&amp;target_name=JoakingDG&amp;expires_in=365&amp;contents=write" target="_blank" rel="noopener">Abrí la página para crear la clave</a> e iniciá sesión.</li>
-      <li>En <b>Repository access</b> elegí <b>Only select repositories</b> y marcá solo <b>catalogo-pines</b>.</li>
-      <li>En <b>Permissions</b> tiene que figurar <b>Contents: Read and write</b>.</li>
-      <li>Tocá <b>Generate token</b>, copiá la clave y pegala acá.</li>
-    </ol>
-    <div class="field"><label for="clave">Clave de GitHub</label><input id="clave" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" required></div>
+    <p>Entrá con la cuenta de Google dueña del catálogo para agregar, modificar o eliminar pines.</p>
     <label class="tilde"><input id="recordar" type="checkbox"> Recordar en este dispositivo</label>
-    <p class="hint">No le pases la clave a nadie. Marcá la casilla solo si el dispositivo es tuyo.</p>
-    <div class="acts"><button class="btn c" type="submit">Entrar</button></div>
+    <p class="hint">Marcá la casilla solo si el dispositivo es tuyo.</p>
+    <div class="acts"><button class="btn c" type="submit" disabled>Entrar con Google</button></div>
   </form>
 
   <section id="editor" hidden>
@@ -58,6 +51,7 @@
   <button class="btn c" id="publicar" type="button">Publicar cambios</button>
 </div>
 <dialog class="dlg" id="ventana" aria-labelledby="ventana-titulo"></dialog>
-<script src="panel.js"></script>
+<script src="datos.js"></script>
+<script src="panel.js?v=2"></script>
 </body>
 </html>

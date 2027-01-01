@@ -17,6 +17,7 @@
 <link rel="icon" href="img/favicon.png" type="image/png" sizes="192x192">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;0,900;1,700;1,800;1,900&display=swap">
 <link rel="stylesheet" href="estilos.css">
 </head>
@@ -65,13 +66,14 @@
 
 <dialog class="dlg" id="ventana" aria-labelledby="ventana-titulo"></dialog>
 
+<script src="datos.js"></script>
 <script>
 // cada visita arranca desde la portada, también al volver con el botón Atrás
 history.scrollRestoration = 'manual';
 addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
-// GitHub Pages deja que el navegador reuse la lista vieja por 10 minutos: esto pide la última antes de mostrar el catálogo
-fetch('productos.js', {cache: 'no-cache'}).then(r => r.text()).catch(() => {}).then(() => {
-  for (const src of ['productos.js', 'pin3d.js', 'app.js']) document.body.append(Object.assign(document.createElement('script'), {src, async: false}));
+// la lista de pines sale de Firebase; si no responde, se usa la copia de respaldo (productos.js y la carpeta img)
+Base.catalogo().then(c => { window.CATALOGO = c; return []; }, () => ['productos.js']).then(respaldo => {
+  for (const src of [...respaldo, 'pin3d.js?v=2', 'app.js?v=2']) document.body.append(Object.assign(document.createElement('script'), {src, async: false}));
 });
 </script>
 </body>

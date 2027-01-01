@@ -1,7 +1,6 @@
-/* Panel para agregar, modificar y eliminar pines. Guarda directo en GitHub, todo junto en un solo cambio. */
+/* Panel para agregar, modificar y eliminar pines. Guarda directo en Firebase, todo junto en un solo cambio. */
 (() => {
 'use strict';
-const REPO = 'JoakingDG/catalogo-pines', RAMA = 'main';
 const CATS = {anime: 'Anime', mangas: 'Manga', comics: 'Comic', peliculas: 'Películas', series: 'Serie', famosos: 'Famosos', adulto: '+18'};
 const MEDIDAS = {38: 'Chico', 55: 'Mediano', 75: 'Grande'};
 const LADO = 1000, LADO_MINI = 480;
@@ -17,64 +16,46 @@ const h = (tag, attrs, ...hijos) => {
   return e;
 };
 const boton = (clase, texto, onclick, attrs) => h('button', {class: 'btn ' + clase, type: 'button', onclick, ...attrs}, texto);
-const nombreMini = foto => foto.replace(/\.\w+$/, '.jpg');
 
-/* ---------- clave ---------- */
-const LLAVE = 'joaking-panel-clave';
-let clave = '';
-const almacen = tipo => { try { return window[tipo]; } catch (e) { return null; } };
-const leerClave = () => almacen('localStorage')?.getItem(LLAVE) || almacen('sessionStorage')?.getItem(LLAVE) || '';
-const borrarClave = () => { for (const t of ['localStorage', 'sessionStorage']) almacen(t)?.removeItem(LLAVE); clave = ''; };
+/* ---------- acceso con Google ---------- */
+const SDK = 'https://www.gstatic.com/firebasejs/12.14.0/';
+let fb, auth; // se cargan al final
+const errorDeAcceso = e => ({
+  'auth/popup-closed-by-user': '', 'auth/cancelled-popup-request': '',
+  'auth/popup-blocked': 'El navegador bloqueó la ventana de Google. Permití las ventanas emergentes para esta página y probá de nuevo.',
+  'auth/network-request-failed': 'No hay conexión con Google. Revisá internet y probá de nuevo.',
+}[e.code] ?? `No se pudo entrar con Google (${e.code || e.message}).`);
 
-/* ---------- GitHub ---------- */
-async function api(ruta, {method = 'GET', body, texto} = {}) {
+/* ---------- Firebase ---------- */
+async function api(ruta, {method = 'GET', body} = {}) {
   let r;
   try {
-    r = await fetch(`https://api.github.com/repos/${REPO}/${ruta}`, {
-      method, cache: 'no-store', body: body && JSON.stringify(body),
-      headers: {Authorization: 'Bearer ' + clave, Accept: texto ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'},
-    });
-  } catch (e) { throw new Error('No hay conexión con GitHub. Revisá internet y probá de nuevo.'); }
-  if (r.ok) return texto ? r.text() : r.json();
-  const limite = r.status === 429 || (r.status === 403 && (r.headers.get('x-ratelimit-remaining') === '0' || /rate limit/i.test(await r.text())));
+    const pase = await auth.currentUser.getIdToken();
+    r = await fetch(Base.direccion(ruta), {method, cache: 'no-store', body: body && JSON.stringify(body), headers: {Authorization: 'Bearer ' + pase}});
+  } catch (e) { throw new Error('No hay conexión con Firebase. Revisá internet y probá de nuevo.'); }
+  if (r.ok) return r.json();
+  const motivo = (await r.json().catch(() => ({}))).error?.status;
   const error = new Error(
-    r.status === 401 ? 'La clave no es válida o ya venció. Creá una nueva.'
-    : limite ? 'GitHub pide esperar un rato. En unos minutos tocá Publicar de nuevo: sigue desde donde quedó.'
-    : r.status === 403 || r.status === 404 ? 'La clave no tiene permiso para este catálogo. Revisá que tenga marcado catalogo-pines y Contents: Read and write.'
-    : `GitHub respondió con un error (${r.status}). Probá de nuevo en unos minutos.`);
-  error.status = r.status;
+    r.status === 401 || r.status === 403 ? 'Esta cuenta de Google no tiene permiso para modificar el catálogo. Entrá con la cuenta dueña.'
+    : r.status === 429 ? 'Se alcanzó el límite gratis de Firebase por hoy. Probá de nuevo mañana.'
+    : `Firebase respondió con un error (${r.status}). Probá de nuevo en unos minutos.`);
+  error.status = r.status; error.motivo = motivo;
   throw error;
 }
-
 /* ---------- datos ---------- */
 let base, datos, pines = [], fotosNuevas = new Map(), elegidos = new Set(), ocupado = false;
 // elegidos: pines marcados con la casilla
 // base: lo publicado · pines: lo que se ve en el panel · fotosNuevas: archivo → {grande, mini, url}
 
-function leerCatalogo(texto) {
-  const inicio = texto.indexOf('{', texto.indexOf('window.CATALOGO'));
-  try {
-    const d = JSON.parse(texto.slice(inicio, texto.lastIndexOf('}') + 1));
-    if (Array.isArray(d.productos)) return d;
-  } catch (e) {}
-  throw new Error('No se pudo leer la lista de pines (productos.js).');
-}
-function escribirCatalogo(texto, d) {
-  const comentario = texto.slice(0, texto.indexOf('window.CATALOGO'));
-  const {productos, ...resto} = d;
-  return comentario + 'window.CATALOGO = {\n' + Object.entries(resto).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)},\n`).join('')
-    + '"productos": [\n' + productos.map(p => JSON.stringify(p)).join(',\n') + '\n]\n};\n';
-}
+// la lista completa solo se la entrega Firebase a la cuenta dueña: otra cuenta recibe "sin permiso"
 async function cargar() {
-  const commit = (await api('git/ref/heads/' + RAMA)).object.sha;
-  const [texto, info] = await Promise.all([api('contents/productos.js?ref=' + commit, {texto: true}), api('git/commits/' + commit)]);
-  const arbol = await api(`git/trees/${info.tree.sha}?recursive=1`);
-  datos = leerCatalogo(texto);
-  base = {commit, texto, arbol: info.tree.sha, rutas: new Set(arbol.tree.map(x => x.path)), productos: datos.productos};
+  const doc = (await api('/catalogo')).documents?.find(d => d.name.endsWith('/actual'));
+  if (!doc) throw new Error('No se encontró la lista de pines en Firebase.');
+  datos = JSON.parse(doc.fields.datos.stringValue);
+  base = {version: doc.updateTime, productos: datos.productos};
   pines = datos.productos.map((p, i) => ({...p, origen: i}));
   elegidos.clear();
 }
-
 const simple = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const limpio = ({nombre, categoria, subcategoria, medidas, foto}) => ({nombre, categoria, subcategoria: subcategoria || undefined, medidas, foto});
 const cambio = p => p.origen === undefined ? 'Nuevo' : JSON.stringify(limpio(p)) !== JSON.stringify(limpio(base.productos[p.origen])) ? 'Modificado' : '';
@@ -107,9 +88,7 @@ async function prepararFoto(fuente, encuadre = CENTRADO) {
 }
 function fotoPublicada(foto) {
   const i = new Image();
-  i.crossOrigin = 'anonymous';
-  i.src = `https://raw.githubusercontent.com/${REPO}/${base.commit}/img/pines/${encodeURIComponent(foto)}`;
-  return i.decode().then(() => i, () => { throw new Error('No se pudo abrir la foto publicada. Revisá internet y probá de nuevo.'); });
+  return Base.foto('pines', foto).then(u => { i.src = u; return i.decode(); }).then(() => i, () => { throw new Error('No se pudo abrir la foto publicada. Revisá internet y probá de nuevo.'); });
 }
 
 // Ventana para mover y acercar la foto dentro del pin. Devuelve el encuadre elegido, o null si se cancela.
@@ -184,10 +163,11 @@ function nombreSugerido(archivo) {
   const n = archivo.replace(/\.\w+$/, '').replace(/[_\s]+/g, ' ').trim();
   return /^[\p{L}][\p{L}\s.'-]{1,39}( \d{1,2})?$/u.test(n) && !/^(descarga|download|images?|imagen|img|foto|photo|captura|screenshot|whatsapp|unnamed|sin t[ií]tulo)/i.test(n) ? n : '';
 }
-const urlFoto = foto => fotosNuevas.get(foto)?.url || `https://raw.githubusercontent.com/${REPO}/${base.commit}/img/mini/${encodeURIComponent(nombreMini(foto))}`;
+const urlFoto = foto => fotosNuevas.get(foto)?.url || Base.foto('minis', foto); // dirección, o promesa si todavía se está bajando
 function imagen(src, alt) {
-  const i = h('img', {src, alt, decoding: 'async'});
-  i.addEventListener('error', () => i.replaceWith(h('div', {class: 'ph'}, 'Sin foto')), {once: true});
+  const i = h('img', {alt, decoding: 'async'}), sinFoto = () => i.replaceWith(h('div', {class: 'ph'}, 'Sin foto'));
+  i.addEventListener('error', sinFoto, {once: true});
+  if (typeof src === 'string') i.src = src; else src.then(u => { i.src = u; }, sinFoto);
   return i;
 }
 
@@ -365,69 +345,56 @@ function eliminar(lista) {
 async function publicar() {
   ocupado = true; dibujar(); decir('Publicando… No cierres esta página.');
   try {
-    const productos = pines.map(limpio), usadas = new Set(productos.map(p => p.foto));
-    const texto = escribirCatalogo(base.texto, {...datos, productos});
-    const arbol = [{path: 'productos.js', mode: '100644', type: 'blob', content: texto}];
-    const rutas = foto => ['img/pines/' + foto, 'img/mini/' + nombreMini(foto)];
-    const porSubir = [...usadas].filter(f => fotosNuevas.has(f) && !base.rutas.has('img/pines/' + f));
-    const pausa = porSubir.length > 20 ? 1000 : 0; // con muchas fotos, GitHub pide no mandar más de un archivo por segundo
-    for (const foto of usadas) {
+    const productos = pines.map(limpio), usadas = new Set(productos.map(p => p.foto)), antes = new Set(base.productos.map(p => p.foto));
+    const porSubir = [...usadas].filter(f => fotosNuevas.has(f) && !antes.has(f));
+    for (const [i, foto] of porSubir.entries()) {
+      decir(`Subiendo foto ${i + 1} de ${porSubir.length}… No cierres esta página.`);
       const f = fotosNuevas.get(foto);
-      if (!f || base.rutas.has('img/pines/' + foto)) continue;
-      const [grande, mini] = rutas(foto);
-      decir(`Subiendo foto ${porSubir.indexOf(foto) + 1} de ${porSubir.length}… No cierres esta página.`);
-      f.subidas ??= {}; // si algo falla a mitad de camino, lo ya subido no se repite
-      for (const [path, blob] of [[grande, f.grande], [mini, f.mini]]) {
-        if (!f.subidas[path]) {
-          f.subidas[path] = (await api('git/blobs', {method: 'POST', body: {content: await base64(blob), encoding: 'base64'}})).sha;
-          if (pausa) await new Promise(r => setTimeout(r, pausa));
-        }
-        arbol.push({path, mode: '100644', type: 'blob', sha: f.subidas[path]});
-      }
+      if (f.subida) continue; // si algo falla a mitad de camino, lo ya subido no se repite
+      await Promise.all([['pines', f.grande], ['minis', f.mini]].map(async ([tipo, blob]) =>
+        api(`/${tipo}/${encodeURIComponent(foto)}`, {method: 'PATCH', body: {fields: {foto: {bytesValue: await base64(blob)}}}})));
+      f.subida = true;
     }
-    const enUso = new Set([...usadas].flatMap(rutas));
-    for (const path of new Set(base.productos.flatMap(p => rutas(p.foto)))) {
-      if (!enUso.has(path) && base.rutas.has(path)) arbol.push({path, mode: '100644', type: 'blob', sha: null});
-    }
-    const {sha: tree} = await api('git/trees', {method: 'POST', body: {base_tree: base.arbol, tree: arbol}});
-    const {sha: commit} = await api('git/commits', {method: 'POST', body: {message: 'Actualizar pines desde el panel', tree, parents: [base.commit]}});
-    try { await api('git/refs/heads/' + RAMA, {method: 'PATCH', body: {sha: commit, force: false}}); }
-    catch (e) { throw e.status === 409 || e.status === 422 ? new Error('El catálogo se modificó desde otro lugar mientras editabas. Tocá Descartar para traer la versión nueva y repetí tus cambios.') : e; }
+    // la lista nueva y las fotos que ya no se usan, todo junto: o se aplica entero o no se aplica nada
+    const quitar = [...antes].filter(f => !usadas.has(f)).flatMap(f => [{delete: Base.nombre('pines', f)}, {delete: Base.nombre('minis', f)}]);
+    const lista = {update: {name: Base.nombre('catalogo', 'actual'), fields: {datos: {stringValue: JSON.stringify({...datos, productos})}}}, currentDocument: {updateTime: base.version}};
+    let r;
+    try { r = await api(':commit', {method: 'POST', body: {writes: [lista, ...quitar]}}); }
+    catch (e) { throw e.status === 409 || e.motivo === 'FAILED_PRECONDITION' ? new Error('El catálogo se modificó desde otro lugar mientras editabas. Tocá Descartar para traer la versión nueva y repetí tus cambios.') : e; }
 
-    const nuevas = new Set(base.rutas);
-    for (const x of arbol) x.sha === null ? nuevas.delete(x.path) : nuevas.add(x.path);
-    base = {commit, texto, arbol: tree, rutas: nuevas, productos};
+    base = {version: r.writeResults[0].updateTime || r.commitTime, productos};
     datos = {...datos, productos};
     pines = productos.map((p, i) => ({...p, origen: i}));
     elegidos.clear();
-    decir('¡Publicado! El catálogo se actualiza en unos minutos.');
+    decir('¡Publicado! Tus clientes ya ven los cambios al entrar.');
   } catch (e) { decir(e.message + ' Los cambios todavía no se publicaron.', true); }
   finally { ocupado = false; dibujar(); }
 }
-
 /* ---------- entrada ---------- */
+const botonEntrar = $('entrada').querySelector('[type=submit]');
 function mostrarEntrada() { $('editor').hidden = $('pendientes').hidden = true; $('entrada').hidden = false; }
 async function entrar() {
   decir('Cargando el catálogo…');
-  $('entrada').querySelector('[type=submit]').disabled = true;
+  botonEntrar.disabled = true;
   try {
     await cargar();
-    $('entrada').hidden = true; $('editor').hidden = false; $('clave').value = '';
+    $('entrada').hidden = true; $('editor').hidden = false;
     decir(''); dibujar();
-    return true;
   } catch (e) {
-    if (e.status === 401) borrarClave();
+    if (e.status === 401 || e.status === 403) await fb.signOut(auth);
     mostrarEntrada(); decir(e.message, true);
-    return false;
-  } finally { $('entrada').querySelector('[type=submit]').disabled = false; }
+  } finally { botonEntrar.disabled = false; }
 }
+const guardarSesion = () => fb.setPersistence(auth, $('recordar').checked ? fb.browserLocalPersistence : fb.browserSessionPersistence);
+$('recordar').addEventListener('change', () => auth && guardarSesion());
 $('entrada').addEventListener('submit', async e => {
   e.preventDefault();
-  borrarClave();
-  const escrita = clave = $('clave').value.trim();
-  if (await entrar()) { try { almacen($('recordar').checked ? 'localStorage' : 'sessionStorage')?.setItem(LLAVE, escrita); } catch (err) {} }
-});
-$('agregar').addEventListener('click', () => $('archivos').click());
+  const google = new fb.GoogleAuthProvider();
+  google.setCustomParameters({prompt: 'select_account'});
+  decir('Elegí tu cuenta en la ventana de Google…');
+  try { await fb.signInWithPopup(auth, google); } catch (err) { decir(errorDeAcceso(err), true); return; }
+  entrar();
+});$('agregar').addEventListener('click', () => $('archivos').click());
 $('archivos').addEventListener('change', () => { const fs = [...$('archivos').files]; $('archivos').value = ''; agregar(fs); });
 $('filtro').addEventListener('input', dibujar);
 $('todos').addEventListener('change', () => { for (const p of visibles()) $('todos').checked ? elegidos.add(p) : elegidos.delete(p); dibujar(); });
@@ -435,7 +402,7 @@ $('modificar-varios').addEventListener('click', () => editar(pines.filter(p => e
 $('eliminar-varios').addEventListener('click', () => eliminar(pines.filter(p => elegidos.has(p))));
 $('publicar').addEventListener('click', () => {
   const quitados = base.productos.filter((_, i) => !pines.some(p => p.origen === i)).map(p => p.nombre);
-  confirmar('¿Publicar los cambios?', quitados.length ? 'Se van a eliminar del catálogo: ' + quitados.join(', ') + '.' : 'Tus clientes van a verlos en unos minutos.', 'Publicar', publicar);
+  confirmar('¿Publicar los cambios?', quitados.length ? 'Se van a eliminar del catálogo: ' + quitados.join(', ') + '.' : 'Tus clientes van a verlos enseguida.', 'Publicar', publicar);
 });
 async function descartarTodo() {
   ocupado = true; dibujar(); decir('Cargando el catálogo…');
@@ -445,11 +412,22 @@ async function descartarTodo() {
 }
 $('descartar').addEventListener('click', () => confirmar('¿Descartar los cambios?', 'Se pierde todo lo que no publicaste.', 'Descartar', descartarTodo));
 $('salir').addEventListener('click', () => {
-  const irse = () => { borrarClave(); base = null; pines = []; fotosNuevas = new Map(); mostrarEntrada(); decir('Saliste del panel.'); };
+  const irse = () => { fb.signOut(auth).then(guardarSesion); base = null; pines = []; fotosNuevas = new Map(); mostrarEntrada(); decir('Saliste del panel.'); };
   if (cantidadDeCambios()) confirmar('¿Salir sin publicar?', 'Se pierde todo lo que no publicaste.', 'Salir', irse); else irse();
 });
 addEventListener('beforeunload', e => { if (base && (ocupado || cantidadDeCambios())) e.preventDefault(); });
 
-clave = leerClave();
-if (clave) entrar(); else mostrarEntrada();
+(async () => {
+  decir('Conectando con Google…');
+  try {
+    const [app, modulo] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js')]);
+    fb = modulo;
+    auth = fb.getAuth(app.initializeApp(Base.config));
+    auth.languageCode = 'es';
+    await auth.authStateReady();
+  } catch (e) { mostrarEntrada(); decir('No se pudo conectar con Google. Revisá internet y recargá la página.', true); return; }
+  if (auth.currentUser) { entrar(); return; }
+  await guardarSesion();
+  mostrarEntrada(); decir(''); botonEntrar.disabled = false;
+})();
 })();
