@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Política de privacidad · Joaking Pines</title>
+<meta name="description" content="Qué datos usa el catálogo de Joaking y para qué.">
+<meta name="theme-color" content="#642482">
+<link rel="icon" href="img/favicon.png" type="image/png" sizes="192x192">
+<link rel="stylesheet" href="estilos.css?v=3">
+</head>
+<body>
+<header class="top"><img src="img/logo.png" alt="Joaking" width="409" height="81"></header>
+<main class="legal">
+  <p><a href="./">Volver al catálogo</a></p>
+  <h1>Política de privacidad</h1>
+  <p class="hint">Versión del 1 de enero de 2027</p>
+<h2>Quién usa tus datos</h2>
+  <p>Joaking, que vende pines prendedor en Argentina. Para cualquier pedido sobre tus datos, escribí por <a class="wsp" href="https://wa.me/5493705404735" target="_blank" rel="noopener">WhatsApp</a>.</p>
+  <h2>Qué datos se piden y para qué</h2>
+  <ul>
+    <li><strong>Tu nombre:</strong> es obligatorio para enviar el pedido y saber de quién es.</li>
+    <li><strong>Notas:</strong> son opcionales y sirven para aclarar algo del pedido.</li>
+    <li><strong>Tu número de WhatsApp:</strong> Joaking lo ve cuando mandás el mensaje y lo usa para responderte.</li>
+  </ul>
+  <p>Si no escribís tu nombre, podés mirar el catálogo, pero no enviar el pedido desde la página. Si los datos tienen errores, el pedido puede salir mal.</p>
+  <h2>Dónde quedan</h2>
+  <p>La página no guarda tu nombre, tus notas ni tu carrito: se borran al cerrarla o recargarla. Cuando tocás «Enviar pedido por WhatsApp» se abre WhatsApp con el mensaje escrito, y recién se manda cuando vos lo enviás. Después queda en esa conversación.</p>
+  <h2>Qué empresas intervienen</h2>
+  <ul>
+    <li><strong>GitHub</strong> aloja la página.</li>
+    <li><strong>Google (Firebase)</strong> guarda la lista y las fotos de los pines.</li>
+    <li><strong>WhatsApp</strong> recibe el pedido si decidís enviarlo.</li>
+  </ul>
+  <p>Al abrir la página, GitHub y Google reciben datos técnicos de la visita, como la dirección IP. Estas empresas pueden procesar datos fuera de Argentina. La página no usa Analytics ni publicidad.</p>
+  <h2>Tus derechos</h2>
+  <p>Podés pedir gratis ver, corregir o borrar tus datos por <a class="wsp" href="https://wa.me/5493705404735" target="_blank" rel="noopener">WhatsApp</a>. Según la Ley 25.326, el pedido para verlos se responde dentro de los 10 días corridos, y la corrección o el borrado dentro de los 5 días hábiles.</p>
+  <p>LA AGENCIA DE ACCESO A LA INFORMACIÓN PÚBLICA, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales.</p>
+</main>
+<footer class="foot">
+  <nav class="enlaces" aria-label="Información legal">
+    <a href="devoluciones.html">Botón de arrepentimiento</a>
+    <a href="privacidad.html" aria-current="page">Privacidad</a>
+    <a href="terminos.html">Términos y condiciones</a>
+    <a href="cookies.html">Cookies</a>
+    <a class="wsp" href="https://wa.me/5493705404735" target="_blank" rel="noopener">Consultas y reclamos por WhatsApp</a>
+  </nav>
+  <p>Joaking · Catálogo de pines prendedor</p>
+</footer>
+<script src="datos.js"></script>
+<script>
+// usa el número de WhatsApp vigente del catálogo; si no responde, queda el que ya está escrito
+Base.catalogo().then(c => { for (const a of document.querySelectorAll('.wsp')) a.href = a.href.replace(/wa\.me\/\d+/, 'wa.me/' + c.whatsapp); }, () => {});
+</script>
+</body>
+</html>

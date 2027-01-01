@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Política de cookies · Joaking Pines</title>
+<meta name="description" content="Qué guarda el catálogo de Joaking en tu navegador.">
+<meta name="theme-color" content="#642482">
+<link rel="icon" href="img/favicon.png" type="image/png" sizes="192x192">
+<link rel="stylesheet" href="estilos.css?v=3">
+</head>
+<body>
+<header class="top"><img src="img/logo.png" alt="Joaking" width="409" height="81"></header>
+<main class="legal">
+  <p><a href="./">Volver al catálogo</a></p>
+  <h1>Política de cookies</h1>
+  <p class="hint">Versión del 1 de enero de 2027</p>
+<h2>El catálogo no usa cookies</h2>
+  <p>No hay cookies propias, de Analytics ni de publicidad. Por eso no aparece un cartel para aceptarlas.</p>
+  <h2>Qué se guarda en tu navegador</h2>
+  <p>Solo las fotos de los pines que ya viste, para que carguen más rápido la próxima vez. No contienen datos tuyos. Podés borrarlas desde la configuración del navegador, en los datos del sitio.</p>
+  <h2>Otros sitios</h2>
+  <p>Si abrís WhatsApp desde el catálogo, se aplican las reglas de WhatsApp. Si esta página empieza a usar cookies, este texto se va a actualizar antes.</p>
+</main>
+<footer class="foot">
+  <nav class="enlaces" aria-label="Información legal">
+    <a href="devoluciones.html">Botón de arrepentimiento</a>
+    <a href="privacidad.html">Privacidad</a>
+    <a href="terminos.html">Términos y condiciones</a>
+    <a href="cookies.html" aria-current="page">Cookies</a>
+    <a class="wsp" href="https://wa.me/5493705404735" target="_blank" rel="noopener">Consultas y reclamos por WhatsApp</a>
+  </nav>
+  <p>Joaking · Catálogo de pines prendedor</p>
+</footer>
+<script src="datos.js"></script>
+<script>
+// usa el número de WhatsApp vigente del catálogo; si no responde, queda el que ya está escrito
+Base.catalogo().then(c => { for (const a of document.querySelectorAll('.wsp')) a.href = a.href.replace(/wa\.me\/\d+/, 'wa.me/' + c.whatsapp); }, () => {});
+</script>
+</body>
+</html>

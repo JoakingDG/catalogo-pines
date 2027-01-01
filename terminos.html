@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Términos y condiciones · Joaking Pines</title>
+<meta name="description" content="Condiciones para comprar pines en el catálogo de Joaking.">
+<meta name="theme-color" content="#642482">
+<link rel="icon" href="img/favicon.png" type="image/png" sizes="192x192">
+<link rel="stylesheet" href="estilos.css?v=3">
+</head>
+<body>
+<header class="top"><img src="img/logo.png" alt="Joaking" width="409" height="81"></header>
+<main class="legal">
+  <p><a href="./">Volver al catálogo</a></p>
+  <h1>Términos y condiciones</h1>
+  <p class="hint">Versión del 1 de enero de 2027</p>
+<h2>Cómo se compra</h2>
+  <p>Elegís los pines, revisás el carrito y mandás el pedido por WhatsApp. Antes de enviarlo podés cambiar las cantidades o sacar pines. Joaking te responde por ahí para acordar el pago y la entrega, e informarte cualquier costo de envío antes de que pagues.</p>
+  <h2>Precios</h2>
+  <p>Los precios están en pesos argentinos. El precio del catálogo es el precio final del pin; el envío, si lo hay, se informa aparte.</p>
+  <h2>El producto</h2>
+  <p>Son pines prendedor. La medida de cada uno figura en milímetros. Tienen un alfiler con punta: mantenelos lejos de chicos pequeños y abrilos con cuidado.</p>
+  <h2>Garantía</h2>
+  <p>Los pines nuevos tienen la garantía legal de 6 meses desde la entrega (Ley 24.240, artículo 11). Si llega con una falla o no es el que pediste, escribí por <a class="wsp" href="https://wa.me/5493705404735" target="_blank" rel="noopener">WhatsApp</a>.</p>
+  <h2>Arrepentimiento</h2>
+  <p>Podés arrepentirte de la compra dentro de los 10 días corridos desde que recibís el pin, sin costo. <a href="devoluciones.html">Ver cómo hacerlo</a>.</p>
+  <h2>Personajes e imágenes</h2>
+  <p>Los personajes y las marcas que aparecen en los diseños pertenecen a sus respectivos dueños. Joaking no es dueño de ellos. Si sos titular de derechos y querés hacer un reclamo, escribí por <a class="wsp" href="https://wa.me/5493705404735" target="_blank" rel="noopener">WhatsApp</a>.</p>
+  <h2>Consultas y reclamos</h2>
+  <p>Escribí por <a class="wsp" href="https://wa.me/5493705404735" target="_blank" rel="noopener">WhatsApp</a>. Estas condiciones no limitan los derechos que te da la ley argentina de defensa del consumidor.</p>
+</main>
+<footer class="foot">
+  <nav class="enlaces" aria-label="Información legal">
+    <a href="devoluciones.html">Botón de arrepentimiento</a>
+    <a href="privacidad.html">Privacidad</a>
+    <a href="terminos.html" aria-current="page">Términos y condiciones</a>
+    <a href="cookies.html">Cookies</a>
+    <a class="wsp" href="https://wa.me/5493705404735" target="_blank" rel="noopener">Consultas y reclamos por WhatsApp</a>
+  </nav>
+  <p>Joaking · Catálogo de pines prendedor</p>
+</footer>
+<script src="datos.js"></script>
+<script>
+// usa el número de WhatsApp vigente del catálogo; si no responde, queda el que ya está escrito
+Base.catalogo().then(c => { for (const a of document.querySelectorAll('.wsp')) a.href = a.href.replace(/wa\.me\/\d+/, 'wa.me/' + c.whatsapp); }, () => {});
+</script>
+</body>
+</html>

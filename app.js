@@ -2,8 +2,12 @@
 'use strict';
 const {whatsapp, precios, productos, subcategorias = {}} = window.CATALOGO;
 const MEDIDAS = {38: 'Chico', 55: 'Mediano', 75: 'Grande'};
-const TAMS = Object.keys(MEDIDAS).map(Number);
+const TAMS = Object.keys(MEDIDAS).map(Number).filter(m => productos.some(p => p.medidas.includes(m))); // solo las medidas que ya tienen pines
 const CATS = {anime: 'Anime', mangas: 'Manga', comics: 'Comic', peliculas: 'Películas', series: 'Serie', famosos: 'Famosos', adulto: '+18'};
+// dos diseños con el mismo nombre se numeran, para que el pedido los distinga
+const veces = {}, vistos = {};
+for (const p of productos) veces[p.nombre] = (veces[p.nombre] || 0) + 1;
+for (const p of productos) { const n = p.nombre; if (veces[n] > 1) p.nombre = `${n} · diseño ${vistos[n] = (vistos[n] || 0) + 1}`; }
 // cada pin se identifica por el nombre de su foto, que no se repite
 const POR_FOTO = new Map(productos.map(p => [p.foto, p]));
 
@@ -27,7 +31,7 @@ const animar = (el, cuadros, ms, curva) => { if (!quieto.matches) el.animate(cua
 
 /* ---------- estado ---------- */
 let medida = TAMS[0], categoria = 'todos', subcategoria = '';
-let mayor = false, pedido = [], cliente = '', aclaraciones = ''; // nada se guarda: cada visita empieza de cero
+let mayor = false, pedido = [], cliente = '', aclaraciones = '', acepta = false; // nada se guarda: cada visita empieza de cero
 // borra lo que versiones anteriores dejaron guardado en este navegador
 try { for (const k of ['pedido', 'nombre', 'notas', 'mayor']) { localStorage.removeItem('joaking-' + k); sessionStorage.removeItem('joaking-' + k); } } catch (e) {}
 
@@ -46,8 +50,8 @@ const totales = () => pedido.reduce((t, i) => ({cant: t.cant + i.cant, plata: t.
 /* ---------- piezas ---------- */
 function foto(p, grande) {
   if (p.categoria === 'adulto' && !mayor) return h('div', {class: 'ph'}, '+18');
-  const img = h('img', {decoding: 'async'}), respaldo = grande ? 'img/pines/' + p.foto : 'img/mini/' + p.foto.replace(/\.\w+$/, '.jpg');
-  const poner = src => { img.alt = p.nombre; img.src = src; };
+  const img = h('img', {decoding: 'async', alt: [p.nombre, p.subcategoria].filter(Boolean).join(', ')}), respaldo = grande ? 'img/pines/' + p.foto : 'img/mini/' + p.foto.replace(/\.\w+$/, '.jpg');
+  const poner = src => { img.src = src; };
   img.addEventListener('error', () => img.replaceWith(h('div', {class: 'ph'}, 'Sin foto')), {once: true});
   const pedir = () => (window.Base ? Base.foto(grande ? 'pines' : 'minis', p.foto) : Promise.reject()).then(poner, () => poner(respaldo));
   if (grande) pedir(); else { porPedir.set(img, pedir); cercanas.observe(img); }
@@ -100,8 +104,8 @@ const grilla = $('grilla'), vacio = $('vacio');
 
 $('medidas').append(...TAMS.map(m => h('button', {class: 'sz-b', type: 'button', 'data-v': m, onclick: () => { medida = m; dibujar(); }},
   h('span', {class: 'n'}, MEDIDAS[m]), h('span', {class: 'mm'}, m + ' milímetros'))));
-const visibles = Object.keys(CATS).filter(c => c === 'adulto' || productos.some(p => p.categoria === c));
-$('categorias').append(...['todos', ...visibles].map(c => h('button', {class: 'cat', type: 'button', 'data-v': c, onclick: () => elegirCategoria(c)}, c === 'todos' ? 'Todos' : CATS[c])));
+const visibles = Object.keys(CATS).filter(c => productos.some(p => p.categoria === c));
+$('categorias').append(...['todos', ...visibles].map(c => h('button', {class: 'cat', type: 'button', 'data-v': c, onclick: () => elegirCategoria(c)}, c === 'todos' ? 'Todos' : c === 'adulto' ? 'Solo mayores de 18' : CATS[c])));
 
 function elegirCategoria(c) {
   if (c === 'adulto' && !mayor) { pedirEdad(); return; }
@@ -141,7 +145,7 @@ function dibujar() {
   $('resultado').textContent = lista.length ? pines(lista.length) : 'Sin resultados';
   vacio.hidden = !!lista.length;
   if (!lista.length) {
-    const [titulo, texto] = !enCategoria.length ? ['Muy pronto', 'Todavía no hay pines en esta sección.']
+    const [titulo, texto] = !enCategoria.length ? ['Sin pines', 'No hay pines en esta sección.']
       : ['No hay modelos en esta medida todavía', 'Probá con otra medida o categoría.'];
     vacio.replaceChildren(h('strong', {}, titulo), texto, h('br'), h('button', {class: 'btn y', type: 'button', onclick: verTodo}, 'Ver todos los pines'));
   }
@@ -227,12 +231,13 @@ function pinGrande(p) {
     piezas.textContent = abierto ? 'Armar el pin' : 'Ver piezas';
     ayuda.textContent = abierto ? 'Lámina protectora, diseño impreso, tapa de metal y base con alfiler' : 'Arrastrá el pin para girarlo';
   });
-  return [caja, ayuda, h('div', {class: 'acts giros'}, boton('g', 'Dar vuelta', v.vuelta), piezas)];
+  return [caja, ayuda, h('div', {class: 'acts giros'}, boton('g', 'Girar el pin', v.vuelta), piezas)];
 }
 
 function ampliar(p) {
   abrir('chica', ...pinGrande(p), titulo(p.nombre), h('p', {class: 'hint'}, tipo(p)),
     ...p.medidas.map(m => h('div', {class: 'linea'}, h('div', {class: 'grow'}, h('b', {class: 'medida'}, MEDIDAS[m]), h('span', {class: 'hint'}, m + ' mm')), precio(m), selector(p, m).caja)),
+    h('p', {class: 'hint', style: 'margin-top:12px'}, 'Atención: el pin tiene un alfiler con punta. Mantenelo lejos de chicos pequeños.'),
     h('div', {class: 'acts'}, boton('g', 'Seguir eligiendo', cerrar), boton('c', 'Ver carrito', () => { cerrar(); mover($('carrito'), true); })));
 }
 
@@ -249,13 +254,16 @@ function dibujarCarrito() {
   const notas = h('textarea', {id: 'c-notas', autocomplete: 'off', placeholder: 'Aclaraciones del pedido (opcional)'});
   nombre.value = cliente;
   notas.value = aclaraciones;
+  const casilla = h('input', {id: 'c-acepto', type: 'checkbox'});
+  casilla.checked = acepta;
+  const enlace = (href, texto) => h('a', {href, target: '_blank', rel: 'noopener'}, texto);
   const enviar = h('a', {class: 'btn c', target: '_blank', rel: 'noopener'}, 'Enviar pedido por WhatsApp');
   const texto = () => textoPedido(nombre.value.trim().replace(/\s+/g, ' '), notas.value.trim().replace(/\s*\n\s*/g, ' '));
   const revisar = () => {
-    const ok = !!nombre.value.trim();
+    const ok = !!nombre.value.trim() && casilla.checked;
     enviar.setAttribute('aria-disabled', !ok);
     enviar.href = ok ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(texto())}` : '#';
-    aviso.textContent = ok ? 'Se abre WhatsApp con tu pedido listo. Solo tocá enviar.' : 'Escribí tu nombre para poder enviar el pedido.';
+    aviso.textContent = ok ? 'Se abre WhatsApp con tu pedido listo. Solo tocá enviar.' : !nombre.value.trim() ? 'Escribí tu nombre para poder enviar el pedido.' : 'Marcá la casilla para poder enviar el pedido.';
   };
   const dibujarPedido = () => {
     if (!pedido.length) { $('desglose').replaceChildren(h('p', {class: 'hint nada'}, 'Todavía no elegiste ningún pin. Tocá Añadir en los que te gusten.')); return; }
@@ -271,14 +279,18 @@ function dibujarCarrito() {
   const sumar = () => { total.replaceChildren(h('span', {}, 'Total'), h('span', {}, plata(totales().plata))); revisar(); };
   nombre.addEventListener('input', () => { cliente = nombre.value; revisar(); });
   notas.addEventListener('input', () => { aclaraciones = notas.value; revisar(); });
-  enviar.addEventListener('click', e => { if (!nombre.value.trim()) { e.preventDefault(); nombre.focus(); } });
+  enviar.addEventListener('click', e => { if (!nombre.value.trim()) { e.preventDefault(); nombre.focus(); } else if (!casilla.checked) { e.preventDefault(); casilla.focus(); } });
+  casilla.addEventListener('change', () => { acepta = casilla.checked; revisar(); });
   const copiar = async () => {
     try { await navigator.clipboard.writeText(texto()); aviso.textContent = 'Pedido copiado.'; }
     catch (e) { aviso.textContent = 'No se pudo copiar. Probá enviarlo por WhatsApp.'; }
   };
   $('desglose').replaceChildren(lista, total,
     h('div', {class: 'field'}, h('label', {for: 'c-nombre'}, 'Nombre'), nombre),
-    h('div', {class: 'field'}, h('label', {for: 'c-notas'}, 'Notas'), notas), aviso,
+    h('div', {class: 'field'}, h('label', {for: 'c-notas'}, 'Notas'), notas,
+      h('p', {class: 'hint', style: 'margin-top:6px'}, 'No escribas datos delicados, como documentos, tarjetas o temas de salud.')),
+    h('label', {class: 'acepto'}, casilla, h('span', {}, 'Leí y acepto los ', enlace('terminos.html', 'términos y condiciones'), ' y la ', enlace('privacidad.html', 'política de privacidad'), '. Mi nombre y mis notas se usan solo para este pedido.')),
+    h('p', {class: 'hint', style: 'margin-top:12px'}, 'Tenés 10 días corridos desde que recibís el pin para ', enlace('devoluciones.html', 'arrepentirte de la compra'), ', sin costo.'), aviso,
     h('div', {class: 'acts'}, enviar, boton('g', 'Copiar pedido', copiar)));
   dibujarPedido();
 }
@@ -313,6 +325,7 @@ new ResizeObserver(dibujarPortada).observe($('portada'));
 // las líneas del costado empiezan a caer cuando el catálogo entra en pantalla
 new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { $('catalogo').classList.add('go'); o.disconnect(); } }, {rootMargin: '0px 0px -20% 0px'}).observe($('catalogo'));
 
+for (const a of document.querySelectorAll('.wsp')) a.href = 'https://wa.me/' + whatsapp;
 dibujarPortada();
 dibujar();
 dibujarCuenta();

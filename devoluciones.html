@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Arrepentimiento y reembolsos · Joaking Pines</title>
+<meta name="description" content="Cómo arrepentirte de una compra o pedir un reembolso a Joaking.">
+<meta name="theme-color" content="#642482">
+<link rel="icon" href="img/favicon.png" type="image/png" sizes="192x192">
+<link rel="stylesheet" href="estilos.css?v=3">
+</head>
+<body>
+<header class="top"><img src="img/logo.png" alt="Joaking" width="409" height="81"></header>
+<main class="legal">
+  <p><a href="./">Volver al catálogo</a></p>
+  <h1>Arrepentimiento y reembolsos</h1>
+  <p class="hint">Versión del 1 de enero de 2027</p>
+<h2>Botón de arrepentimiento</h2>
+  <p>Tenés <strong>10 días corridos</strong> desde que recibís el pin para arrepentirte de la compra. No tenés que explicar el motivo ni registrarte.</p>
+  <div class="acts"><a class="btn y wsp" href="https://wa.me/5493705404735?text=Hola%2C%20quiero%20arrepentirme%20de%20mi%20compra%20en%20Joaking%20Pines.%0APines%3A%20%0AFecha%20en%20que%20los%20recib%C3%AD%3A%20" target="_blank" rel="noopener">Arrepentirme de mi compra</a></div>
+  <p>Se abre WhatsApp con el mensaje preparado. Dentro de las 24 horas te respondemos por el mismo medio con un código de trámite.</p>
+  <h2>Qué pasa después</h2>
+  <ul>
+    <li>Coordinamos por WhatsApp cómo devolvés el pin. Los gastos de devolución los paga Joaking.</li>
+    <li>Te devolvemos todo lo que pagaste en el mismo momento en que devolvés el pin.</li>
+  </ul>
+  <h2>Cuándo no se aplica</h2>
+  <p>El arrepentimiento no se aplica a los pines hechos a pedido con un diseño que vos diste o claramente personalizados. La garantía por fallas sí se mantiene.</p>
+  <h2>Si el pin llegó con una falla o es otro</h2>
+  <p>Escribí por <a class="wsp" href="https://wa.me/5493705404735" target="_blank" rel="noopener">WhatsApp</a>. Tenés la garantía legal de 6 meses desde la entrega. Si no recibís lo que compraste, la ley te permite exigir que se cumpla, aceptar un producto equivalente o cancelar la compra y recuperar lo que pagaste.</p>
+</main>
+<footer class="foot">
+  <nav class="enlaces" aria-label="Información legal">
+    <a href="devoluciones.html" aria-current="page">Botón de arrepentimiento</a>
+    <a href="privacidad.html">Privacidad</a>
+    <a href="terminos.html">Términos y condiciones</a>
+    <a href="cookies.html">Cookies</a>
+    <a class="wsp" href="https://wa.me/5493705404735" target="_blank" rel="noopener">Consultas y reclamos por WhatsApp</a>
+  </nav>
+  <p>Joaking · Catálogo de pines prendedor</p>
+</footer>
+<script src="datos.js"></script>
+<script>
+// usa el número de WhatsApp vigente del catálogo; si no responde, queda el que ya está escrito
+Base.catalogo().then(c => { for (const a of document.querySelectorAll('.wsp')) a.href = a.href.replace(/wa\.me\/\d+/, 'wa.me/' + c.whatsapp); }, () => {});
+</script>
+</body>
+</html>
