@@ -87,7 +87,7 @@ const alCambiarEdad = () => {
   $('r-campo-correo').hidden = menor;
   if (menor) $('r-correo').value = '';
   $('r-registrar').disabled = chico;
-  aviso.textContent = chico ? 'Si tenés menos de 13 años no guardamos tus datos. Podés ver el catálogo sin registrarte.' : '';
+  aviso.textContent = chico ? 'Si tenés menos de 13 años no guardamos tus datos. Podés entrar como invitado.' : '';
 };
 $('r-edad').addEventListener('change', alCambiarEdad);
 $('r-saltar').addEventListener('click', () => ventana.close());
@@ -100,7 +100,7 @@ form.addEventListener('submit', e => {
   if (!$('r-correo').checkValidity()) return falla('r-correo', 'Revisá el correo, o dejalo vacío.');
   if (!$('r-sexo').value) return falla('r-sexo', 'Elegí una opción en Sexo.');
   if (!$('r-edad').value) return falla('r-edad', 'Elegí una opción en Edad.');
-  if (!$('r-acepto').checked) return falla('r-acepto', 'Marcá la casilla para registrarte, o entrá sin registrarte.');
+  if (!$('r-acepto').checked) return falla('r-acepto', 'Marcá la casilla para registrarte, o entrá como invitado.');
   persona = {id: azar(), nombre, correo, sexo: $('r-sexo').value, edad: $('r-edad').value, visitas: []};
   empezar(); ventana.close();
 });

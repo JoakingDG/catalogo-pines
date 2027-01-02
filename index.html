@@ -95,7 +95,7 @@
     <div class="field" id="r-campo-correo"><label for="r-correo">Correo electrónico (opcional)</label><input id="r-correo" type="email" maxlength="120" autocomplete="email"></div>
     <label class="acepto"><input id="r-acepto" type="checkbox"><span>Acepto que Joaking guarde estos datos, las secciones que miro y cuánto tiempo, ahora y cuando vuelva desde este navegador. Se guardan en Google, que puede tenerlos fuera de Argentina. Leí la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
     <p class="aviso-registro" id="r-aviso" role="alert"></p>
-    <div class="acts"><button class="btn c" id="r-registrar" type="submit">Registrarme y entrar</button><button class="btn g" id="r-saltar" type="button">Entrar sin registrarme</button></div>
+    <div class="acts"><button class="btn c" id="r-registrar" type="submit">Registrarme y entrar</button><button class="btn g" id="r-saltar" type="button">Entrar como invitado</button></div>
   </form>
 </dialog>
 
@@ -113,7 +113,7 @@ history.scrollRestoration = 'manual';
 addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 // la lista de pines sale de Firebase; si no responde, se usa la copia de respaldo (productos.js y la carpeta img)
 Base.catalogo().then(c => { window.CATALOGO = c; return []; }, () => ['productos.js']).then(respaldo => {
-  for (const src of [...respaldo, 'pin3d.js?v=2', 'app.js?v=6', 'visitas.js?v=1']) document.body.append(Object.assign(document.createElement('script'), {src, async: false}));
+  for (const src of [...respaldo, 'pin3d.js?v=2', 'app.js?v=6', 'visitas.js?v=2']) document.body.append(Object.assign(document.createElement('script'), {src, async: false}));
 });
 </script>
 </body>
