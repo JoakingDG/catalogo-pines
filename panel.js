@@ -453,6 +453,30 @@ $('entrada').addEventListener('submit', async e => {
   entrar();
 });$('agregar').addEventListener('click', () => $('archivos').click());
 $('archivos').addEventListener('change', () => { const fs = [...$('archivos').files]; $('archivos').value = ''; agregar(fs); });
+// arrastrar fotos desde la computadora y soltarlas en cualquier parte del panel
+let arrastreInterno = false; // las fotos de la propia página también se pueden arrastrar: esas no cuentan
+const cartel = si => { $('soltar').hidden = !si; };
+addEventListener('dragstart', () => { arrastreInterno = true; });
+addEventListener('dragend', () => { arrastreInterno = false; });
+const traeAlgo = e => !arrastreInterno && ['Files', 'text/uri-list'].some(t => e.dataTransfer.types.includes(t));
+const puedeSoltar = () => !$('editor').hidden && !ocupado && !document.querySelector('dialog[open]');
+for (const t of ['dragenter', 'dragover']) addEventListener(t, e => {
+  if (!traeAlgo(e)) return;
+  e.preventDefault(); // sin esto el navegador abre la foto y se pierde lo que no se publicó
+  const si = puedeSoltar();
+  e.dataTransfer.dropEffect = si ? 'copy' : 'none';
+  cartel(si);
+});
+addEventListener('dragleave', e => { if (!e.relatedTarget) cartel(false); });
+addEventListener('drop', e => {
+  cartel(false);
+  if (!traeAlgo(e)) return;
+  e.preventDefault();
+  if (!puedeSoltar()) return;
+  const fotos = [...e.dataTransfer.files];
+  if (fotos.length) agregar(fotos);
+  else decir('Esa imagen viene de otra página. Guardala primero en la computadora y después arrastrala.', true);
+});
 for (const id of ['filtro', 'ver-seccion', 'ver-medida', 'orden']) $(id).addEventListener('input', () => { plegadas.clear(); dibujar(); });
 $('ver-todos').addEventListener('click', () => { quitarFiltros(); dibujar(); $('filtro').focus(); });
 $('todos').addEventListener('change', () => { for (const p of visibles()) $('todos').checked ? elegidos.add(p) : elegidos.delete(p); dibujar(); });

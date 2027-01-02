@@ -10,7 +10,7 @@
 <title>Panel del catálogo</title>
 <link rel="icon" href="img/favicon.png" type="image/png" sizes="192x192">
 <link rel="stylesheet" href="estilos.css?v=3">
-<link rel="stylesheet" href="panel.css?v=2">
+<link rel="stylesheet" href="panel.css?v=3">
 </head>
 <body>
 <header class="top"><img src="img/logo.png" alt="Joaking" width="409" height="81"></header>
@@ -29,7 +29,7 @@
       <button class="btn y" id="agregar" type="button">Agregar pines</button>
       <button class="btn g" id="salir" type="button">Salir</button>
     </div>
-    <p class="hint">Pod&eacute;s elegir varias fotos a la vez.</p>
+    <p class="hint">Pod&eacute;s elegir varias fotos a la vez.<span class="con-mouse"> Tambi&eacute;n pod&eacute;s arrastrarlas hasta esta p&aacute;gina.</span></p>
     <input id="archivos" type="file" accept="image/*" multiple hidden>
     <input id="filtro" type="search" placeholder="Buscar pines" aria-label="Buscar pines" autocomplete="off">
     <div class="organizar">
@@ -60,8 +60,9 @@
   <button class="btn g" id="descartar" type="button">Descartar</button>
   <button class="btn c" id="publicar" type="button">Publicar cambios</button>
 </div>
+<div class="soltar" id="soltar" aria-hidden="true" hidden><p>Solt&aacute; las fotos para crear pines nuevos</p></div>
 <dialog class="dlg" id="ventana" aria-labelledby="ventana-titulo"></dialog>
 <script src="datos.js"></script>
-<script src="panel.js?v=3"></script>
+<script src="panel.js?v=4"></script>
 </body>
 </html>
