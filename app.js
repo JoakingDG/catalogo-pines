@@ -115,28 +115,43 @@ const grilla = $('grilla'), vacio = $('vacio');
 $('medidas').append(...TAMS.map(m => h('button', {class: 'sz-b', type: 'button', 'data-v': m, onclick: () => { medida = m; dibujar(); }},
   h('span', {class: 'n'}, MEDIDAS[m]), h('span', {class: 'mm'}, m + ' milímetros'))));
 const visibles = Object.keys(CATS).filter(c => productos.some(p => p.categoria === c));
-$('categorias').append(...['todos', ...visibles].map(c => h('button', {class: 'cat', type: 'button', 'data-v': c, onclick: () => elegirCategoria(c)}, c === 'todos' ? 'Todos' : c === 'adulto' ? 'Solo mayores de 18' : CATS[c])));
 
-function elegirCategoria(c) {
-  if (c === 'adulto' && !mayor) { pedirEdad(); return; }
-  categoria = c; subcategoria = '';
-  dibujarSubcategorias(); dibujar();
+/* menú de categorías: se desliza desde el costado y se cierra solo al elegir */
+const menu = $('menu');
+// solo aparecen las subcategorías que ya tienen pines, en el orden de la lista de productos.js
+function subsDe(c) {
+  const usadas = new Set(productos.filter(p => p.categoria === c && p.subcategoria).map(p => p.subcategoria));
+  return [...new Set([...(subcategorias[c] || []), ...usadas])].filter(s => usadas.has(s));
 }
-// solo aparecen las que ya tienen pines, en el orden de la lista de productos.js
-function dibujarSubcategorias() {
-  const usadas = new Set(productos.filter(p => p.categoria === categoria && p.subcategoria).map(p => p.subcategoria));
-  const lista = [...new Set([...(subcategorias[categoria] || []), ...usadas])].filter(s => usadas.has(s));
-  $('subcategorias').hidden = !lista.length;
-  $('subcategorias').replaceChildren(...(lista.length ? ['', ...lista] : []).map(s => h('button', {class: 'cat sub', type: 'button', 'data-v': s, onclick: () => { subcategoria = s; dibujar(); }}, s || 'Todos')));
+const opcion = (c, s, texto) => h('button', {class: s ? 'op sub' : 'op', type: 'button', 'data-c': c, 'data-s': s, onclick: () => { menu.close(); elegir(c, s); }}, texto);
+$('opciones').append(opcion('todos', '', 'Todos los pines'), ...visibles.map(c => {
+  const nombre = c === 'adulto' ? 'Solo mayores de 18' : CATS[c];
+  return h('div', {class: 'op-grupo', role: 'group', 'aria-label': nombre}, opcion(c, '', nombre), subsDe(c).map(s => opcion(c, s, s)));
+}));
+$('abrir-menu').addEventListener('click', () => { menu.showModal(); menu.querySelector('.on')?.scrollIntoView({block: 'nearest'}); });
+$('cerrar-menu').addEventListener('click', () => menu.close());
+menu.addEventListener('click', e => { if (e.target === menu) menu.close(); }); // tocar afuera cierra
+
+// los +18 nunca aparecen en "Todos" ni en sus búsquedas: solo dentro de su sección
+const delFiltro = () => productos.filter(p => categoria === 'todos' ? p.categoria !== 'adulto' : p.categoria === categoria && (!subcategoria || p.subcategoria === subcategoria));
+function elegir(c, s = '') {
+  if (c === 'adulto' && !mayor) { pedirEdad(s); return; }
+  categoria = c; subcategoria = s;
+  // si no hay pines en la medida elegida, pasa a la primera medida que sí tiene
+  const hay = delFiltro();
+  if (!hay.some(p => p.medidas.includes(medida))) medida = TAMS.find(m => hay.some(p => p.medidas.includes(m))) || medida;
+  dibujar();
+  // si la página estaba más abajo, vuelve al primer pin de lo elegido
+  const tope = parseFloat(getComputedStyle(grilla).scrollMarginTop), y = grilla.getBoundingClientRect().top;
+  if (y < tope || y > innerHeight * .6) grilla.scrollIntoView({behavior: 'instant', block: 'start'});
 }
-const verTodo = () => elegirCategoria('todos');
+const verTodo = () => elegir('todos');
 
 function dibujar() {
   for (const b of $('medidas').children) marcar(b, Number(b.dataset.v) === medida);
-  for (const b of $('categorias').children) marcar(b, b.dataset.v === categoria);
-  for (const b of $('subcategorias').children) marcar(b, b.dataset.v === subcategoria);
-  // los +18 nunca aparecen en "Todos" ni en sus búsquedas: solo dentro de su sección
-  const enCategoria = productos.filter(p => categoria === 'todos' ? p.categoria !== 'adulto' : p.categoria === categoria && (!subcategoria || p.subcategoria === subcategoria));
+  for (const b of $('opciones').querySelectorAll('.op')) marcar(b, b.dataset.c === categoria && b.dataset.s === subcategoria);
+  $('elegida').textContent = subcategoria || CATS[categoria] || 'Todos';
+  const enCategoria = delFiltro();
   const lista = enCategoria.filter(p => p.medidas.includes(medida));
 
   const antes = new Map([...grilla.children].map(e => [e, e.getBoundingClientRect()]));
@@ -152,7 +167,7 @@ function dibujar() {
     if (Math.abs(x) > 1 || Math.abs(y) > 1) animar(el, [{transform: `translate(${x}px,${y}px)`}, {transform: 'none'}], 560);
   });
 
-  $('resultado').textContent = lista.length ? pines(lista.length) : 'Sin resultados';
+  $('resultado').textContent = lista.length ? `${pines(lista.length)} en medida ${MEDIDAS[medida]}` : 'Sin resultados';
   vacio.hidden = !!lista.length;
   if (!lista.length) {
     const [titulo, texto] = !enCategoria.length ? ['Sin pines', 'No hay pines en esta sección.']
@@ -220,12 +235,12 @@ ventana.addEventListener('click', e => { // tocar afuera cierra
 const titulo = t => h('h2', {id: 'ventana-titulo'}, t);
 const boton = (clase, texto, onclick) => h('button', {class: 'btn ' + clase, type: 'button', onclick}, texto);
 
-function pedirEdad() {
+function pedirEdad(s) {
   abrir('chica edad', h('div', {class: 'n18', 'aria-hidden': 'true'}, '+18'), titulo('¿Sos mayor de 18 años?'),
     h('p', {class: 'hint'}, 'Esta sección tiene diseños solo para personas adultas. Para entrar, confirmá tu edad.'),
     h('div', {class: 'acts'},
       boton('g', 'No, volver', cerrar),
-      boton('c', 'Sí, tengo 18 o más', () => { mayor = true; cerrar(); elegirCategoria('adulto'); })));
+      boton('c', 'Sí, tengo 18 o más', () => { mayor = true; cerrar(); elegir('adulto', s); })));
 }
 
 // el pin grande: se gira arrastrando. Sin 3D en el navegador queda la foto, como antes
