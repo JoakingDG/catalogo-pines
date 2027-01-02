@@ -10,7 +10,7 @@
 <title>Panel del catálogo</title>
 <link rel="icon" href="img/favicon.png" type="image/png" sizes="192x192">
 <link rel="stylesheet" href="estilos.css?v=3">
-<link rel="stylesheet" href="panel.css">
+<link rel="stylesheet" href="panel.css?v=2">
 </head>
 <body>
 <header class="top"><img src="img/logo.png" alt="Joaking" width="409" height="81"></header>
@@ -32,6 +32,17 @@
     <p class="hint">Pod&eacute;s elegir varias fotos a la vez.</p>
     <input id="archivos" type="file" accept="image/*" multiple hidden>
     <input id="filtro" type="search" placeholder="Buscar pines" aria-label="Buscar pines" autocomplete="off">
+    <div class="organizar">
+      <div class="field"><label for="ver-seccion">Sección</label><select id="ver-seccion"></select></div>
+      <div class="field"><label for="ver-medida">Medida</label><select id="ver-medida"></select></div>
+      <div class="field"><label for="orden">Ordenar</label><select id="orden">
+        <option value="secciones">Por secciones</option>
+        <option value="nombre">Por nombre (A-Z)</option>
+        <option value="nuevos">Últimos agregados</option>
+        <option value="catalogo">Como en el catálogo</option>
+      </select></div>
+    </div>
+    <div class="resumen"><span class="hint" id="resumen" role="status"></span><button class="mini-btn" id="ver-todos" type="button" hidden>Ver todos</button></div>
     <div class="seleccion">
       <label class="tilde"><input id="todos" type="checkbox"> <span id="elegidos">Seleccionar todos</span></label>
       <div class="botones" id="acciones" hidden>
@@ -51,6 +62,6 @@
 </div>
 <dialog class="dlg" id="ventana" aria-labelledby="ventana-titulo"></dialog>
 <script src="datos.js"></script>
-<script src="panel.js?v=2"></script>
+<script src="panel.js?v=3"></script>
 </body>
 </html>

@@ -173,21 +173,72 @@ function imagen(src, alt) {
 
 /* ---------- pantalla ---------- */
 function decir(texto, mal) { $('estado').textContent = texto; $('estado').classList.toggle('mal', !!mal); }
-const visibles = () => { const b = simple($('filtro').value); return pines.filter(p => simple(`${p.nombre} ${CATS[p.categoria]} ${p.subcategoria || ''}`).includes(b)); };
+const alfabetico = (a, b) => a.localeCompare(b, 'es', {sensitivity: 'base', numeric: true});
+// una sección es una categoría, o una categoría con su subcategoría: "anime" · "anime/Blue Lock"
+const seccion = p => p.categoria + (p.subcategoria ? '/' + p.subcategoria : '');
+const nombreSeccion = p => [CATS[p.categoria] || p.categoria, p.subcategoria].filter(Boolean).join(' · ');
+const plegadas = new Map(); // secciones que se abrieron (true) o cerraron (false) a mano
+const hayFiltro = () => !!($('filtro').value.trim() || $('ver-seccion').value || $('ver-medida').value);
+function quitarFiltros() { $('filtro').value = $('ver-seccion').value = $('ver-medida').value = ''; plegadas.clear(); }
+
+// los pines que pasan la búsqueda y los filtros, en el orden elegido
+function visibles() {
+  const b = simple($('filtro').value), s = $('ver-seccion').value, m = Number($('ver-medida').value);
+  const lista = pines.filter(p => simple(`${p.nombre} ${CATS[p.categoria]} ${p.subcategoria || ''}`).includes(b)
+    && (!s || p.categoria === s || seccion(p) === s) && (!m || p.medidas.includes(m)));
+  const orden = $('orden').value;
+  return orden === 'nombre' ? lista.sort((x, y) => alfabetico(x.nombre, y.nombre)) : orden === 'nuevos' ? lista.reverse() : lista;
+}
+// secciones con sus pines: las categorías en su orden y las subcategorías de la A a la Z
+function porSecciones(lista) {
+  const grupos = new Map();
+  for (const p of lista) { const s = seccion(p); grupos.has(s) ? grupos.get(s).push(p) : grupos.set(s, [p]); }
+  const cats = Object.keys(CATS);
+  return [...grupos].sort(([, [a]], [, [b]]) => cats.indexOf(a.categoria) - cats.indexOf(b.categoria) || alfabetico(a.subcategoria || '', b.subcategoria || ''));
+}
+// las listas para filtrar muestran solo lo que tiene pines, con su cantidad
+function dibujarFiltros() {
+  const poner = (id, opciones) => { const v = $(id).value; $(id).replaceChildren(...opciones); $(id).value = v; if ($(id).selectedIndex < 0) $(id).value = ''; };
+  const opcion = (v, t, n) => h('option', {value: v}, `${t} (${n})`);
+  const grupos = porSecciones(pines);
+  poner('ver-seccion', [opcion('', 'Todas', pines.length), ...[...new Set(grupos.map(([, [p]]) => p.categoria))].map(c => {
+    const nombre = CATS[c] || c, total = opcion(c, nombre, pines.filter(p => p.categoria === c).length);
+    const subs = grupos.filter(([s]) => s.startsWith(c + '/'));
+    return subs.length ? h('optgroup', {label: nombre}, total, subs.map(([s, ps]) => opcion(s, ps[0].subcategoria, ps.length))) : total;
+  })]);
+  poner('ver-medida', [h('option', {value: ''}, 'Todas'), ...Object.entries(MEDIDAS).map(([m, t]) => opcion(m, `${t}, ${m} mm`, pines.filter(p => p.medidas.includes(Number(m))).length))]);
+}
 function dibujar() {
+  dibujarFiltros();
   const lista = visibles();
-  $('lista').replaceChildren(...lista.map(p => {
+  const fila = p => {
     const marca = h('input', {type: 'checkbox', 'aria-label': 'Seleccionar ' + p.nombre, disabled: ocupado, onchange: () => { marca.checked ? elegidos.add(p) : elegidos.delete(p); dibujarSeleccion(); }});
     marca.checked = elegidos.has(p);
     return h('div', {class: 'linea fila'}, h('label', {class: 'marca'}, marca),
       h('div', {class: 'thumb foto'}, imagen(urlFoto(p.foto), '')),
-      h('div', {class: 'grow'}, h('b', {}, p.nombre), h('span', {class: 'hint'}, `${[CATS[p.categoria] || p.categoria, p.subcategoria].filter(Boolean).join(' · ')} · ${p.medidas.join(', ')} mm`),
+      h('div', {class: 'grow'}, h('b', {}, p.nombre), h('span', {class: 'hint'}, `${nombreSeccion(p)} · ${p.medidas.join(', ')} mm`),
         cambio(p) && h('div', {}, h('span', {class: 'nota'}, cambio(p) + ', sin publicar'))),
       h('div', {class: 'botones'},
         boton('y', 'Modificar', () => editar([p]), {'aria-label': 'Modificar ' + p.nombre, disabled: ocupado}),
         boton('g', 'Eliminar', () => eliminar([p]), {'aria-label': 'Eliminar ' + p.nombre, disabled: ocupado})));
-  }));
-  if (!lista.length) $('lista').append(h('p', {class: 'estado'}, pines.length ? 'Ningún pin coincide con la búsqueda.' : 'No hay pines en el catálogo.'));
+  };
+  if ($('orden').value === 'secciones') {
+    const grupos = porSecciones(lista);
+    $('lista').replaceChildren(...grupos.map(([s, ps]) => {
+      const cambiados = ps.filter(cambio).length, caja = h('div');
+      const llenar = () => { if (!caja.firstChild) caja.append(...ps.map(fila)); }; // las fotos se piden recién al abrir la sección
+      // empiezan cerradas, salvo que se esté buscando, haya una sola o tenga cambios sin publicar
+      const abierta = plegadas.get(s) ?? (hayFiltro() || grupos.length === 1 || cambiados > 0);
+      if (abierta) llenar();
+      const grupo = h('details', {class: 'grupo', open: abierta}, h('summary', {onclick: () => { plegadas.set(s, !grupo.open); llenar(); }},
+        h('h2', {}, nombreSeccion(ps[0])), h('span', {class: 'hint'}, ps.length === 1 ? '1 pin' : ps.length + ' pines'),
+        cambiados > 0 && h('span', {class: 'nota'}, cambiados + ' sin publicar')), caja);
+      return grupo;
+    }));
+  } else $('lista').replaceChildren(...lista.map(fila));
+  $('resumen').textContent = hayFiltro() ? `${lista.length} de ${pines.length} pines` : pines.length === 1 ? '1 pin en total' : pines.length + ' pines en total';
+  $('ver-todos').hidden = !hayFiltro();
+  if (!lista.length) $('lista').append(h('p', {class: 'estado'}, pines.length ? 'Ningún pin coincide con lo que elegiste.' : 'No hay pines en el catálogo.'));
   const n = cantidadDeCambios();
   $('pendientes').hidden = !n;
   $('cuantos').textContent = n === 1 ? '1 cambio sin publicar' : n + ' cambios sin publicar';
@@ -198,7 +249,7 @@ function dibujarSeleccion() {
   const lista = visibles(), n = elegidos.size, marcados = lista.filter(p => elegidos.has(p)).length;
   $('todos').checked = !!lista.length && marcados === lista.length;
   $('todos').indeterminate = marcados > 0 && marcados < lista.length;
-  $('elegidos').textContent = n ? (n === 1 ? '1 seleccionado' : n + ' seleccionados') : 'Seleccionar todos';
+  $('elegidos').textContent = n ? (n === 1 ? '1 seleccionado' : n + ' seleccionados') + (n > marcados ? ` (${n - marcados} fuera de esta vista)` : '') : 'Seleccionar todos';
   $('acciones').hidden = !n;
 }
 
@@ -326,6 +377,12 @@ function editar(items, sonNuevos) {
       if (sonNuevos) pines.push(cambios); else Object.assign(p, cambios);
     });
     elegidos.clear(); $('filtro').value = '';
+    // lo que se acaba de guardar tiene que quedar a la vista
+    const guardados = sonNuevos ? pines.slice(-filas.length) : items;
+    dibujarFiltros();
+    const aLaVista = visibles();
+    if (!guardados.every(p => aLaVista.includes(p))) quitarFiltros();
+    guardados.forEach(p => plegadas.delete(seccion(p)));
     cerrar(); decir(''); dibujar();
   }}, h('div', {}, filas.map(f => f.el)),
     !uno && h('p', {class: 'hint'}, 'Lo que elijas acá abajo se aplica a todos los pines de la lista.'),
@@ -396,7 +453,8 @@ $('entrada').addEventListener('submit', async e => {
   entrar();
 });$('agregar').addEventListener('click', () => $('archivos').click());
 $('archivos').addEventListener('change', () => { const fs = [...$('archivos').files]; $('archivos').value = ''; agregar(fs); });
-$('filtro').addEventListener('input', dibujar);
+for (const id of ['filtro', 'ver-seccion', 'ver-medida', 'orden']) $(id).addEventListener('input', () => { plegadas.clear(); dibujar(); });
+$('ver-todos').addEventListener('click', () => { quitarFiltros(); dibujar(); $('filtro').focus(); });
 $('todos').addEventListener('change', () => { for (const p of visibles()) $('todos').checked ? elegidos.add(p) : elegidos.delete(p); dibujar(); });
 $('modificar-varios').addEventListener('click', () => editar(pines.filter(p => elegidos.has(p))));
 $('eliminar-varios').addEventListener('click', () => eliminar(pines.filter(p => elegidos.has(p))));

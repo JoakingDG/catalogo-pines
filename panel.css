@@ -54,3 +54,16 @@ button.thumb:disabled{opacity:.5}
 .mesa:active{cursor:grabbing}
 .aviso-foto{margin-top:8px;min-height:2.8em;text-align:center}
 input[type=range]{height:44px;padding:0;background:none;accent-color:var(--coral);color-scheme:dark}
+/* organizar la lista: filtros, orden y secciones que se abren y se cierran */
+.organizar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px}
+.resumen{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+.grupo{border-bottom:1px solid var(--line)}
+.grupo summary{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 4px;cursor:pointer;list-style:none}
+.grupo summary::-webkit-details-marker{display:none}
+.grupo summary::before{content:'';flex:none;width:9px;height:9px;margin:0 6px;border:solid var(--yellow);border-width:0 2.5px 2.5px 0;rotate:-45deg}
+.grupo[open] summary::before{rotate:45deg}
+.grupo summary:focus-visible{outline:3px solid var(--yellow);outline-offset:-3px;border-radius:12px}
+.grupo h2{flex:1;min-width:0;font:800 1rem/1.25 var(--font);overflow-wrap:anywhere}
+.grupo summary .nota{margin:0}
+.grupo .linea:last-child{border-bottom:0}
+@media(max-width:560px){.organizar{grid-template-columns:repeat(2,minmax(0,1fr))}.organizar .field:first-child{grid-column:1/-1}}
