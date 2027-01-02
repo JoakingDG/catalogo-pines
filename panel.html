@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#642482">
 <title>Panel del catálogo</title>
 <link rel="icon" href="img/favicon.png" type="image/png" sizes="192x192">
-<link rel="stylesheet" href="estilos.css?v=3">
-<link rel="stylesheet" href="panel.css?v=3">
+<link rel="stylesheet" href="estilos.css?v=6">
+<link rel="stylesheet" href="panel.css?v=4">
 </head>
 <body>
 <header class="top"><img src="img/logo.png" alt="Joaking" width="409" height="81"></header>
@@ -23,6 +23,19 @@
     <p class="hint">Marcá la casilla solo si el dispositivo es tuyo.</p>
     <div class="acts"><button class="btn c" type="submit" disabled>Entrar con Google</button></div>
   </form>
+
+  <div class="vistas" id="vistas" role="group" aria-label="Qué ver en el panel" hidden>
+    <button class="sz-b on" id="ver-pines" type="button" aria-pressed="true">Pines</button>
+    <button class="sz-b" id="ver-visitas" type="button" aria-pressed="false">Visitas</button>
+  </div>
+
+  <section id="visitas" hidden>
+    <div class="field"><label for="v-periodo">Período</label><select id="v-periodo">
+      <option value="7">Últimos 7 días</option><option value="30" selected>Últimos 30 días</option><option value="365">Último año</option>
+    </select></div>
+    <p class="estado" id="v-estado" role="status"></p>
+    <div id="v-datos"></div>
+  </section>
 
   <section id="editor" hidden>
     <div class="acts barra-panel">
@@ -63,6 +76,7 @@
 <div class="soltar" id="soltar" aria-hidden="true" hidden><p>Solt&aacute; las fotos para crear pines nuevos</p></div>
 <dialog class="dlg" id="ventana" aria-labelledby="ventana-titulo"></dialog>
 <script src="datos.js"></script>
-<script src="panel.js?v=5"></script>
+<script src="panel.js?v=6"></script>
+<script src="panel-visitas.js?v=1"></script>
 </body>
 </html>

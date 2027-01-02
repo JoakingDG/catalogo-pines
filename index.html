@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/favicon.png" type="image/png" sizes="192x192">
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
-<link rel="stylesheet" href="estilos.css?v=5">
+<link rel="stylesheet" href="estilos.css?v=6">
 </head>
 <body>
 <section class="cover" id="portada">
@@ -66,6 +66,7 @@
     <a href="privacidad.html">Privacidad</a>
     <a href="terminos.html">Términos y condiciones</a>
     <a href="cookies.html">Cookies</a>
+    <button id="abrir-registro" type="button">Mi registro</button>
     <a class="wsp" href="https://wa.me/5493705404735" target="_blank" rel="noopener">Consultas y reclamos por WhatsApp</a>
   </nav>
   <p>Joaking · Catálogo de pines prendedor</p>
@@ -82,6 +83,29 @@
 
 <dialog class="dlg" id="ventana" aria-labelledby="ventana-titulo"></dialog>
 
+<dialog class="dlg chica" id="registro" aria-labelledby="registro-titulo">
+  <form id="registro-form" novalidate>
+    <h2 id="registro-titulo">¡Hola! ¿Quién nos visita?</h2>
+    <p class="hint">Registrarte es opcional. Le sirve a Joaking para saber quiénes visitan el catálogo y qué secciones gustan más.</p>
+    <div class="field"><label for="r-nombre">Nombre</label><input id="r-nombre" type="text" maxlength="60" autocomplete="given-name"></div>
+    <div class="dos">
+      <div class="field"><label for="r-sexo">Sexo</label><select id="r-sexo"></select></div>
+      <div class="field"><label for="r-edad">Edad</label><select id="r-edad"></select></div>
+    </div>
+    <div class="field" id="r-campo-correo"><label for="r-correo">Correo electrónico (opcional)</label><input id="r-correo" type="email" maxlength="120" autocomplete="email"></div>
+    <label class="acepto"><input id="r-acepto" type="checkbox"><span>Acepto que Joaking guarde estos datos, las secciones que miro y cuánto tiempo, ahora y cuando vuelva desde este navegador. Se guardan en Google, que puede tenerlos fuera de Argentina. Leí la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
+    <p class="aviso-registro" id="r-aviso" role="alert"></p>
+    <div class="acts"><button class="btn c" id="r-registrar" type="submit">Registrarme y entrar</button><button class="btn g" id="r-saltar" type="button">Entrar sin registrarme</button></div>
+  </form>
+</dialog>
+
+<dialog class="dlg chica" id="mi-registro" aria-labelledby="mr-titulo">
+  <h2 id="mr-titulo">Mi registro</h2>
+  <p id="mr-datos"></p>
+  <p class="aviso-registro" id="mr-aviso" role="status"></p>
+  <div class="acts"><button class="btn c" id="mr-borrar" type="button">Borrar mis datos</button><button class="btn g" id="mr-cerrar" type="button">Cerrar</button></div>
+</dialog>
+
 <script src="datos.js"></script>
 <script>
 // cada visita arranca desde la portada, también al volver con el botón Atrás
@@ -89,7 +113,7 @@ history.scrollRestoration = 'manual';
 addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 // la lista de pines sale de Firebase; si no responde, se usa la copia de respaldo (productos.js y la carpeta img)
 Base.catalogo().then(c => { window.CATALOGO = c; return []; }, () => ['productos.js']).then(respaldo => {
-  for (const src of [...respaldo, 'pin3d.js?v=2', 'app.js?v=5']) document.body.append(Object.assign(document.createElement('script'), {src, async: false}));
+  for (const src of [...respaldo, 'pin3d.js?v=2', 'app.js?v=6', 'visitas.js?v=1']) document.body.append(Object.assign(document.createElement('script'), {src, async: false}));
 });
 </script>
 </body>

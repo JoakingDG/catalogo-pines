@@ -14,6 +14,7 @@ const POR_FOTO = new Map(productos.map(p => [p.foto, p]));
 /* ---------- utilidades ---------- */
 const $ = id => document.getElementById(id);
 const tipo = p => [CATS[p.categoria], p.subcategoria].filter(Boolean).join(' · ');
+const seccion = p => p.categoria + (p.subcategoria ? '/' + p.subcategoria : ''); // la usa visitas.js
 const plata = n => '$' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 const pines = n => n + (n === 1 ? ' pin' : ' pines');
 const simple = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -98,7 +99,7 @@ function selector(p, m, alCambiar) {
 function crearTarjeta(p) {
   const compra = h('div', {class: 'buy'}), imagen = foto(p);
   let m, sel;
-  const el = h('article', {class: 'pcard'},
+  const el = h('article', {class: 'pcard', 'data-seccion': seccion(p)},
     h('button', {class: 'pic', type: 'button', 'aria-label': 'Ampliar ' + p.nombre, onclick: () => ampliar(p)}, imagen),
     h('h3', {}, p.nombre), h('p', {class: 'meta'}, tipo(p)), compra);
   if (imagen.tagName === 'IMG') window.Pin3D?.tarjeta(el.querySelector('.pic'), imagen);
@@ -222,6 +223,7 @@ const ventana = $('ventana');
 function abrir(clase, ...contenido) {
   CAJAS.forEach(c => mover(c, false));
   ventana.className = 'dlg ' + clase;
+  delete ventana.dataset.seccion;
   ventana.replaceChildren(...contenido);
   if (!ventana.open) ventana.showModal();
   ventana.scrollTop = 0;
@@ -264,6 +266,7 @@ function ampliar(p) {
     ...p.medidas.map(m => h('div', {class: 'linea'}, h('div', {class: 'grow'}, h('b', {class: 'medida'}, MEDIDAS[m]), h('span', {class: 'hint'}, m + ' mm')), precio(m), selector(p, m).caja)),
     h('p', {class: 'hint', style: 'margin-top:12px'}, 'Atención: el pin tiene un alfiler con punta. Mantenelo lejos de chicos pequeños.'),
     h('div', {class: 'acts'}, boton('g', 'Seguir eligiendo', cerrar), boton('c', 'Ver carrito', () => { cerrar(); mover($('carrito'), true); })));
+  ventana.dataset.seccion = seccion(p);
 }
 
 function textoPedido(nombre, notas) {
@@ -277,6 +280,7 @@ function dibujarCarrito() {
   const lista = h('div'), total = h('div', {class: 'total'}), aviso = h('p', {class: 'hint', role: 'status', style: 'margin-top:12px'});
   const nombre = h('input', {id: 'c-nombre', type: 'text', autocomplete: 'off', placeholder: 'Tu nombre'});
   const notas = h('textarea', {id: 'c-notas', autocomplete: 'off', placeholder: 'Aclaraciones del pedido (opcional)'});
+  cliente ||= window.Visitas?.nombre() || ''; // si se registró, no lo escribe dos veces
   nombre.value = cliente;
   notas.value = aclaraciones;
   const casilla = h('input', {id: 'c-acepto', type: 'checkbox'});

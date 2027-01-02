@@ -261,3 +261,11 @@ textarea{resize:vertical;min-height:84px}
 .legal p+p{margin-top:10px}
 .legal ul{margin:8px 0;padding-left:22px}
 .legal .acts{margin:18px 0}
+
+/* listas para elegir y registro de visitas */
+select{font:inherit;width:100%;min-height:46px;padding:0 12px;border:0;border-radius:12px;background:#fff;color:var(--ink);font-size:16px;color-scheme:light}
+select:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+#registro .btn{flex:1 1 100%}
+.aviso-registro{min-height:1.5em;margin-top:10px;font-weight:700;font-size:.9rem;color:var(--yellow)}
+.enlaces button{min-height:44px;padding:0;border:0;background:none;color:var(--yellow);font:inherit;text-decoration:underline}

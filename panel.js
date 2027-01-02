@@ -244,7 +244,7 @@ function dibujar() {
   $('ver-todos').hidden = !hayFiltro();
   if (!lista.length) $('lista').append(h('p', {class: 'estado'}, pines.length ? 'Ningún pin coincide con lo que elegiste.' : 'No hay pines en el catálogo.'));
   const n = cantidadDeCambios();
-  $('pendientes').hidden = !n;
+  $('pendientes').hidden = !n || $('editor').hidden;
   $('cuantos').textContent = n === 1 ? '1 cambio sin publicar' : n + ' cambios sin publicar';
   for (const id of ['agregar', 'salir', 'descartar', 'publicar', 'todos', 'modificar-varios', 'eliminar-varios']) $(id).disabled = ocupado;
   dibujarSeleccion();
@@ -431,15 +431,25 @@ async function publicar() {
   } catch (e) { decir(e.message + ' Los cambios todavía no se publicaron.', true); }
   finally { ocupado = false; dibujar(); }
 }
+/* ---------- pestañas: los pines o las visitas (panel-visitas.js) ---------- */
+function verVista(v) {
+  for (const x of ['pines', 'visitas']) { $('ver-' + x).classList.toggle('on', x === v); $('ver-' + x).setAttribute('aria-pressed', x === v); }
+  $('editor').hidden = v !== 'pines'; $('visitas').hidden = v !== 'visitas';
+  $('pendientes').hidden = v !== 'pines' || !cantidadDeCambios();
+}
+$('ver-pines').addEventListener('click', () => verVista('pines'));
+$('ver-visitas').addEventListener('click', () => { decir(''); verVista('visitas'); window.Panel.abrirVisitas(); });
+window.Panel = {api, h, boton, confirmar, secciones: () => porSecciones(pines).map(([s, [p]]) => [s, nombreSeccion(p)])};
+
 /* ---------- entrada ---------- */
 const botonEntrar = $('entrada').querySelector('[type=submit]');
-function mostrarEntrada() { $('editor').hidden = $('pendientes').hidden = true; $('entrada').hidden = false; }
+function mostrarEntrada() { $('editor').hidden = $('pendientes').hidden = $('vistas').hidden = $('visitas').hidden = true; $('entrada').hidden = false; }
 async function entrar() {
   decir('Cargando el catálogo…');
   botonEntrar.disabled = true;
   try {
     await cargar();
-    $('entrada').hidden = true; $('editor').hidden = false;
+    $('entrada').hidden = true; $('vistas').hidden = false; verVista('pines');
     decir(''); dibujar();
   } catch (e) {
     if (e.status === 401 || e.status === 403) await fb.signOut(auth);
@@ -498,7 +508,7 @@ async function descartarTodo() {
 }
 $('descartar').addEventListener('click', () => confirmar('¿Descartar los cambios?', 'Se pierde todo lo que no publicaste.', 'Descartar', descartarTodo));
 $('salir').addEventListener('click', () => {
-  const irse = () => { fb.signOut(auth).then(guardarSesion); base = null; pines = []; fotosNuevas = new Map(); mostrarEntrada(); decir('Saliste del panel.'); };
+  const irse = () => { fb.signOut(auth).then(guardarSesion); base = null; pines = []; fotosNuevas = new Map(); $('v-datos').replaceChildren(); mostrarEntrada(); decir('Saliste del panel.'); };
   if (cantidadDeCambios()) confirmar('¿Salir sin publicar?', 'Se pierde todo lo que no publicaste.', 'Salir', irse); else irse();
 });
 addEventListener('beforeunload', e => { if (base && (ocupado || cantidadDeCambios())) e.preventDefault(); });
