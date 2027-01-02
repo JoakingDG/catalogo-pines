@@ -121,6 +121,7 @@ main,.foot{position:relative;z-index:1}
 .op-grupo{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .op{display:block;width:100%;min-height:46px;padding:8px 12px;border:0;border-radius:12px;background:none;text-align:left;font:800 1.05rem/1.2 var(--font)}
 .op.sub{min-height:44px;padding-left:28px;font-weight:600;font-size:.95rem;color:var(--soft)}
+@media(hover:hover){.op:not(.on):hover{background:#6f4292;color:#fff}} /* color elegido por Joaquín */
 .op.on{background:var(--coral);color:var(--yellow);font-weight:800}
 input,textarea{background:#fff;color:var(--ink);border:0;border-radius:12px;padding:11px 14px;width:100%;font-size:16px;color-scheme:light}
 ::placeholder{color:#75578a;opacity:1}
@@ -244,7 +245,7 @@ textarea{resize:vertical;min-height:84px}
     .pcard:hover{translate:0 -6px;box-shadow:0 16px 30px -12px rgba(20,4,34,.6);background-color:#7a4ba0}
     .pcard:hover .pic img{transform:scale(1.1) rotate(-1.5deg)}
     .addbtn:hover{background-color:var(--coral)}
-    :is(.sz-b,.op):not(.on):hover{background-color:#7d52a0}
+    .sz-b:not(.on):hover{background-color:#7d52a0}
   }
 }
 
