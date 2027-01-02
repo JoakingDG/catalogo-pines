@@ -2,6 +2,7 @@
 (() => {
 'use strict';
 const CATS = {anime: 'Anime', mangas: 'Manga', comics: 'Comic', peliculas: 'Películas', series: 'Serie', famosos: 'Famosos', adulto: '+18'};
+const SUBS = {series: ['Helluva Boss'], mangas: ['Dragon Ball Super']};
 const MEDIDAS = {38: 'Chico', 55: 'Mediano', 75: 'Grande'};
 const LADO = 1000, LADO_MINI = 480;
 
@@ -52,6 +53,9 @@ async function cargar() {
   const doc = (await api('/catalogo')).documents?.find(d => d.name.endsWith('/actual'));
   if (!doc) throw new Error('No se encontró la lista de pines en Firebase.');
   datos = JSON.parse(doc.fields.datos.stringValue);
+  // subcategorías que tienen que poder elegirse aunque todavía no tengan pines. Quedan guardadas con el próximo Publicar
+  datos.subcategorias ??= {};
+  for (const [c, nombres] of Object.entries(SUBS)) datos.subcategorias[c] = [...new Set([...(datos.subcategorias[c] || []), ...nombres])];
   base = {version: doc.updateTime, productos: datos.productos};
   pines = datos.productos.map((p, i) => ({...p, origen: i}));
   elegidos.clear();
